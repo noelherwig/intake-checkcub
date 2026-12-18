@@ -16,15 +16,14 @@ a theme toggle, tests, linting, CI/CD, documentation and AI tooling.
 
 ## Documentation
 
-| File                                         | Contents                                    |
-| -------------------------------------------- | ------------------------------------------- |
-| [CONTRIBUTING.md](CONTRIBUTING.md)           | Workflow and all code, test and text rules  |
-| [docs/architecture.md](docs/architecture.md) | Structure, layers, tests and delivery       |
-| [e2e/CLAUDE.md](e2e/CLAUDE.md)               | E2E rules                                   |
-| [docs/adr](docs/adr/README.md)               | Architecture decisions (MADR)               |
-| [docs/rfc](docs/rfc/README.md)               | Proposals                                   |
-| [docs/ai-notes.md](docs/ai-notes.md)         | How Claude Code helped, and the corrections |
-| [CLAUDE.md](CLAUDE.md)                       | Instructions for Claude Code                |
+| File                                         | Contents                                   |
+| -------------------------------------------- | ------------------------------------------ |
+| [CONTRIBUTING.md](CONTRIBUTING.md)           | Workflow and all code, test and text rules |
+| [docs/architecture.md](docs/architecture.md) | Structure, layers, tests and delivery      |
+| [e2e/CLAUDE.md](e2e/CLAUDE.md)               | E2E rules                                  |
+| [docs/adr](docs/adr/README.md)               | Architecture decisions (MADR)              |
+| [docs/rfc](docs/rfc/README.md)               | Proposals                                  |
+| [CLAUDE.md](CLAUDE.md)                       | Instructions for Claude Code               |
 
 ## Getting started
 

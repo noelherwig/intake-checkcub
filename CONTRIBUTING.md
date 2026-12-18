@@ -65,7 +65,6 @@ Claude Code writes most of the code. A human owns each decision.
 | Merge  | Human       | Merge the pull request. Claude Code does not merge.                       |
 
 - Do not merge code that you cannot explain.
-- Record each correction of Claude Code in [docs/ai-notes.md](docs/ai-notes.md).
 - Turn a repeated mistake into a lint rule, a CI check or a rule in this file.
 
 ## Commits and pull requests

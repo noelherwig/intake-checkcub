@@ -41,7 +41,6 @@ The rules:
 | Plan before the code | Claude Code makes a plan in plan mode. The human corrects the plan first.      |
 | Review               | The human reads the full diff and runs the app before the merge.               |
 | Merge                | Only the human merges. Claude Code does not merge.                             |
-| Notes                | The human records corrections of the AI in [ai-notes.md](../ai-notes.md).      |
 | Cut                  | When the time runs out, the human stops after a slice and updates the roadmap. |
 
 CONTRIBUTING.md contains the workflow steps.
@@ -51,7 +50,6 @@ CONTRIBUTING.md contains the workflow steps.
 - Good, because the app can go to the reviewers after each slice.
 - Good, because each pull request is small and easy to review.
 - Good, because the issues, the pull requests and the ADRs show the plan and the choices.
-- Good, because the notes give examples for the interview about the use of AI.
 - Bad, because a slice sometimes changes code from an earlier slice.
 - Bad, because the plan step and the review take time for each slice.
 
