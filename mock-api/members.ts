@@ -1,4 +1,4 @@
-import { type Member } from '../src/app/features/attendance/member.types';
+import type { Member } from '../src/app/features/attendance/member.types';
 
 /**
  * The fixed member list of the mock API. The names are fictional. The repository must not

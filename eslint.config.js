@@ -111,8 +111,6 @@ module.exports = defineConfig([
         { pattern: '**/*.spec.ts', category: 'test' },
         // Root files: app.ts, app.config.ts, app.routes.ts
         { pattern: 'src/app/*.ts', category: 'root' },
-        // The API contract types. The mock API implements them.
-        { pattern: 'src/app/features/*/*.types.ts', category: 'contract' },
         // The bootstrap file of the real app. The mock API entry point loads it.
         { pattern: 'src/main.ts', category: 'entry' },
       ],
@@ -148,10 +146,27 @@ module.exports = defineConfig([
               allow: { to: { element: { type: 'testing' } } },
             },
             {
-              // The direction is always mock-api → src. The mock API uses only the contract
-              // types and the bootstrap file.
+              // The direction is always mock-api → src. The mock API loads the bootstrap file.
               from: { element: { type: 'mock-api' } },
-              allow: { to: { file: { categories: ['contract', 'entry'] } } },
+              allow: { to: { file: { categories: 'entry' } } },
+            },
+            {
+              // The mock API uses only types from the app, such as the API contract. Write
+              // `import type { … }`. The inline form `import { type … }` counts as a value import.
+              from: { element: { type: 'mock-api' } },
+              allow: {
+                to: { element: { types: ['core', 'feature', 'shared'] } },
+                dependency: { kind: 'type' },
+              },
+            },
+            {
+              from: { element: { type: 'mock-api' } },
+              disallow: {
+                to: { element: { types: ['core', 'feature', 'shared'] } },
+                dependency: { kind: 'value' },
+              },
+              message:
+                'The mock API imports only types from the app. Write `import type { … }`, not `import { type … }`.',
             },
           ],
         },

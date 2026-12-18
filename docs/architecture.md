@@ -53,14 +53,14 @@ docs/                          architecture, ADRs and RFCs
 ESLint (`eslint-plugin-boundaries`) checks these rules. `pnpm lint` shows each violation as an
 error.
 
-| Code                                                    | Can import                                  |
-| ------------------------------------------------------- | ------------------------------------------- |
-| Root files (`app.ts`, `app.config.ts`, `app.routes.ts`) | all code                                    |
-| `core`                                                  | `core`, `shared`, `libs/ui`                 |
-| `features/<name>`                                       | its own folder, `core`, `shared`, `libs/ui` |
-| `shared`                                                | `shared`, `libs/ui`                         |
-| `*.spec.ts`                                             | the code above, and `src/testing`           |
-| `mock-api`                                              | `src/main.ts`, the `*.types.ts` contracts   |
+| Code                                                    | Can import                                    |
+| ------------------------------------------------------- | --------------------------------------------- |
+| Root files (`app.ts`, `app.config.ts`, `app.routes.ts`) | all code                                      |
+| `core`                                                  | `core`, `shared`, `libs/ui`                   |
+| `features/<name>`                                       | its own folder, `core`, `shared`, `libs/ui`   |
+| `shared`                                                | `shared`, `libs/ui`                           |
+| `*.spec.ts`                                             | the code above, and `src/testing`             |
+| `mock-api`                                              | `src/main.ts`, and types only (`import type`) |
 
 ```
           root (app.ts, app.config.ts, app.routes.ts)

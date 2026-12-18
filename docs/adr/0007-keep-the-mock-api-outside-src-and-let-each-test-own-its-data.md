@@ -31,16 +31,16 @@ the mock API live, and do the tests use the same handlers and data?
 Chosen option: "A top-level folder `mock-api/` with its own entry point", because `src/` then
 does not know about the mock API at all.
 
-| Topic        | Decision                                                                                         |
-| ------------ | ------------------------------------------------------------------------------------------------ |
-| Location     | `mock-api/`, next to `e2e/` and `scripts/`.                                                      |
-| Entry point  | The `browser` option in `angular.json` is `mock-api/main.ts`.                                    |
-| Start        | `mock-api/main.ts` starts the worker. Then it imports `src/main.ts`, which starts Angular.       |
-| Failure      | Angular also starts when the worker fails. The app then shows its error state.                   |
-| Base href    | The worker URL comes from `document.baseURI`. The handlers match `*/api/...`.                    |
-| Dependencies | The mock API imports only the contract types and `src/main.ts`. ESLint checks this.              |
-| Tests        | No test imports `mock-api/`. Each test defines its own handlers and data. ESLint checks this.    |
-| Real backend | Set the `browser` option back to `src/main.ts`. Remove `mock-api/`. The app code stays the same. |
+| Topic        | Decision                                                                                             |
+| ------------ | ---------------------------------------------------------------------------------------------------- |
+| Location     | `mock-api/`, next to `e2e/` and `scripts/`.                                                          |
+| Entry point  | The `browser` option in `angular.json` is `mock-api/main.ts`.                                        |
+| Start        | `mock-api/main.ts` starts the worker. Then it imports `src/main.ts`, which starts Angular.           |
+| Failure      | Angular also starts when the worker fails. The app then shows its error state.                       |
+| Base href    | The worker URL comes from `document.baseURI`. The handlers match `*/api/...`.                        |
+| Dependencies | The mock API imports `src/main.ts`, and only types from the app (`import type`). ESLint checks this. |
+| Tests        | No test imports `mock-api/`. Each test defines its own handlers and data. ESLint checks this.        |
+| Real backend | Set the `browser` option back to `src/main.ts`. Remove `mock-api/`. The app code stays the same.     |
 
 The Angular style guide puts the bootstrap code in `src/main.ts`. That stays true. Only the build
 entry point is different.
