@@ -166,9 +166,9 @@ ESLint checks the folder, the template file and the spec file (`local/component-
 - Change the theme variables in `src/styles.css`.
 - The Spartan CLI generates the code in `libs/ui`. Change it only on purpose, and keep the Spartan
   conventions there.
-- The review does not cover the generated code in `libs/ui`. A change to that code is own code,
-  and the review covers it. See
-  [ADR-0009](docs/adr/0009-accept-the-generated-spartan-components-without-a-review.md).
+- The review does not check the code that the Spartan CLI generates in `libs/ui`
+  ([ADR-0009](docs/adr/0009-accept-the-generated-spartan-components-without-a-review.md)).
+- The review checks each change that you make in `libs/ui`.
 
 ## Names
 

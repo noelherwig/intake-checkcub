@@ -32,13 +32,13 @@ assignment. Do we review the generated code, or do we accept it as it is?
 Chosen option: "Accept the generated components without a review", because the time goes to the
 attendance feature, and the tests check how the app uses the components.
 
-| Topic       | Decision                                                                                       |
-| ----------- | ---------------------------------------------------------------------------------------------- |
-| Scope       | Only the code that the Spartan CLI generates in `libs/ui`, without changes.                    |
-| Review      | The review does not cover that code. We assume that it is correct.                             |
-| Own changes | A change to `libs/ui` is own code. The review covers it (CONTRIBUTING, "Spartan and styling"). |
-| Usage       | The review and the tests cover how the app uses the components.                                |
-| Checks      | axe and the e2e scenarios check the rendered components. The coverage report skips `libs/ui`.  |
+| Topic        | Decision                                                                                      |
+| ------------ | --------------------------------------------------------------------------------------------- |
+| Scope        | Only the code that the Spartan CLI generates in `libs/ui`, without changes.                   |
+| Review       | The review does not check that code. We assume that it is correct.                            |
+| Your changes | The review checks each change that you make in `libs/ui`.                                     |
+| Usage        | The review and the tests check how the app uses the components.                               |
+| Checks       | axe and the e2e scenarios check the rendered components. The coverage report skips `libs/ui`. |
 
 This decision is an exception to "Do not merge code that you cannot explain". The exception
 applies only to the generated code in `libs/ui`.
