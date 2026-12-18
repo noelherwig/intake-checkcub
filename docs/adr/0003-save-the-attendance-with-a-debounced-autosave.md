@@ -33,12 +33,16 @@ and the API stays as simple as with a save button.
 The flow:
 
 1. A tap changes the status of the cub on the screen immediately.
-2. After a short pause without taps (about 500 ms), the app sends the full list of that Friday:
+2. After a short pause without taps, the app sends the full list of that Friday:
    `PUT /api/attendance/{date}`.
 3. A status line shows "Saving…", "Saved" or "Save failed, try again".
 
 Each request contains the full state of the Friday. The last request wins, so the order of the
 requests does not cause conflicts.
+
+The length of the pause is open. A roll call is slow, because the leader calls each name and waits
+for an answer. We choose the value after a test with a real roll call. The value is one constant in
+the code, so a change is easy.
 
 ### Consequences
 
@@ -66,4 +70,4 @@ requests does not cause conflicts.
 ### A debounced autosave of the full Friday
 
 - Good, because it combines the safety of autosave with the simple API of a save button.
-- Bad, because a pause of 500 ms means that the last tap is saved a bit later.
+- Bad, because the pause means that the last tap is saved a bit later.
