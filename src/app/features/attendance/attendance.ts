@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmItemImports } from '@spartan-ng/helm/item';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
@@ -11,5 +12,11 @@ import { MemberApi } from './member-api';
   templateUrl: './attendance.html',
 })
 export class Attendance {
-  protected readonly members = inject(MemberApi).members;
+  private readonly memberApi = inject(MemberApi);
+
+  /** The cubs, with the loading and error state. Each visit to the page loads them again. */
+  protected readonly members = rxResource({
+    stream: () => this.memberApi.getMembers(),
+    defaultValue: [],
+  });
 }

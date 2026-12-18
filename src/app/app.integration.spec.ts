@@ -25,6 +25,23 @@ describe('App routes', () => {
     expect(screen.getByText('Ben Example')).toBeInTheDocument();
   });
 
+  it('should load the cubs again when the user comes back to the attendance page after an error', async () => {
+    apiWorker.use(
+      http.get('*/api/members', () => HttpResponse.json([{ id: 'cub-a', name: 'Ada Example' }])),
+    );
+    apiWorker.use(
+      http.get('*/api/members', () => new HttpResponse(null, { status: 500 }), { once: true }),
+    );
+    const renderResult = await renderApp('/');
+    await screen.findByRole('alert');
+    await renderResult.navigate('/does-not-exist');
+    await screen.findByRole('heading', { name: 'Page not found' });
+
+    await renderResult.navigate('/');
+
+    expect(await screen.findByText('Ada Example')).toBeInTheDocument();
+  });
+
   it('should show the not-found page for an unknown route', async () => {
     await renderApp('/does-not-exist');
 

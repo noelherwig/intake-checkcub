@@ -1,13 +1,20 @@
-import { httpResource } from '@angular/common/http';
-import { Service } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { inject, Service } from '@angular/core';
+import { type Observable } from 'rxjs';
 import { type Member } from './member';
 
-/** Loads the member list from the API. Components read the state from `members`. */
+/** Calls the member endpoints of the API. The service keeps no state. */
 @Service()
 export class MemberApi {
+  private readonly http = inject(HttpClient);
+
   /**
-   * The cubs from `GET api/members`, with the loading and error state. The relative URL resolves
-   * against the base href, so the request also works under a GitHub Pages path.
+   * Loads the cubs from `GET api/members`. The relative URL resolves against the base href, so the
+   * request also works under a GitHub Pages path.
+   *
+   * @returns The cubs. The request starts when a subscriber subscribes.
    */
-  readonly members = httpResource<Member[]>(() => 'api/members', { defaultValue: [] });
+  getMembers(): Observable<Member[]> {
+    return this.http.get<Member[]>('api/members');
+  }
 }
