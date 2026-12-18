@@ -65,6 +65,7 @@ Claude Code writes most of the code. A human owns each decision.
 | Merge  | Human       | Merge the pull request. Claude Code does not merge.                       |
 
 - Do not merge code that you cannot explain.
+- `.claude/settings.json` blocks the merge commands of the GitHub CLI for Claude Code.
 - Turn a repeated mistake into a lint rule, a CI check or a rule in this file.
 
 ## Commits and pull requests
