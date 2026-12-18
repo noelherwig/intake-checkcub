@@ -5,11 +5,12 @@ would do with more time, and why we did not do it now.
 
 The scope of this version is one feature: a leader takes the attendance for a Friday.
 
-| Improvement       | What we would do                                                                      | Why it is not in this version                                                                 |
-| ----------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Real backend      | Build the API with Django and a database. Keep the same contract as the MSW handlers. | A full backend takes too much time. MSW lets the app use real HTTP calls without a server.    |
-| Shared data       | Store the attendance on a server, so all leaders see the same data on all devices.    | MSW keeps the data in the browser. Each device has its own data.                              |
-| Member management | Let a leader add, change and remove cubs in the app.                                  | It is a second feature next to attendance. The app uses a fixed list of fictional cubs.       |
-| Member import     | Let a leader import the member list from a CSV or XML file.                           | It is a second feature, with parsing, validation and error messages.                          |
-| Excused status    | Add the status "excused" (afgemeld) next to present and absent.                       | Present and absent are enough for the first version. One tap per cub keeps the screen simple. |
-| Absence note      | Let a leader add a short reason, such as "sick" or "on holiday".                      | It adds data and UI. It is only useful after the excused status exists.                       |
+| Improvement        | What we would do                                                                          | Why it is not in this version                                                                 |
+| ------------------ | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Real backend       | Build the API with Django and a database. Keep the same contract as the MSW handlers.     | A full backend takes too much time. MSW lets the app use real HTTP calls without a server.    |
+| Shared data        | Store the attendance on a server, so all leaders see the same data on all devices.        | MSW keeps the data in the browser. Each device has its own data.                              |
+| Member management  | Let a leader add, change and remove cubs in the app.                                      | It is a second feature next to attendance. The app uses a fixed list of fictional cubs.       |
+| Member import      | Let a leader import the member list from a CSV or XML file.                               | It is a second feature, with parsing, validation and error messages.                          |
+| Excused status     | Add the status "excused" (afgemeld) next to present and absent.                           | Present and absent are enough for the first version. One tap per cub keeps the screen simple. |
+| Absence note       | Let a leader add a short reason, such as "sick" or "on holiday".                          | It adds data and UI. It is only useful after the excused status exists.                       |
+| Other meeting days | Support camps, extra meetings and cancelled Fridays with a list of meetings from the API. | The group meets on Fridays. A list of meetings adds a second concept next to attendance.      |
