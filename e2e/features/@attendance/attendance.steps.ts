@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw';
-import { type Member } from '../../../src/app/features/attendance/member.types';
+import { type Member } from '../../../src/app/features/attendance/member';
 import { expect, Given, Then, toAppUrl, When } from '../../fixtures';
 
 Given('the API has {int} cubs', ({ network }, cubCount: number) => {

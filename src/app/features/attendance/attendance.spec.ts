@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { render, screen } from '@testing-library/angular';
 import { Attendance } from './attendance';
 import { MemberApi } from './member-api';
-import { type Member } from './member.types';
+import { type Member } from './member';
 
 const CUBS: Member[] = [
   { id: 'cub-a', name: 'Ada Example' },

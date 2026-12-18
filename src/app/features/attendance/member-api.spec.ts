@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MemberApi } from './member-api';
-import { type Member } from './member.types';
+import { type Member } from './member';
 
 const CUBS: Member[] = [
   { id: 'cub-a', name: 'Ada Example' },

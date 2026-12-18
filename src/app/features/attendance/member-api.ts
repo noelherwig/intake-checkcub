@@ -1,6 +1,6 @@
 import { httpResource } from '@angular/common/http';
 import { Service } from '@angular/core';
-import { type Member } from './member.types';
+import { type Member } from './member';
 
 /** Loads the member list from the API. Components read the state from `members`. */
 @Service()
