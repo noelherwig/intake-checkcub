@@ -65,4 +65,4 @@ The MSW handlers define the API contract. A future backend implements the same c
 ### A real Django backend
 
 - Good, because the data is shared.
-- Bad, because it takes too much time. The earlier attempt shows this.
+- Bad, because it takes too much time. Another intake assignment shows this.
