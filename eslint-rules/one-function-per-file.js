@@ -2,7 +2,6 @@
 // - A plain function file exports one function. The function name is the file name in camelCase
 //   (is-late.ts exports isLate). It can also export its own types.
 // - Each function file has a spec file next to it (<name>.spec.ts or <name>.integration.spec.ts).
-// - A <noun>.types.ts file exports only types.
 // - No barrel files: no index.ts and no re-exports (export ... from).
 // Files that export a class (components, services, directives) are not plain function files.
 const { existsSync } = require('node:fs');
@@ -34,7 +33,6 @@ module.exports = {
     messages: {
       barrelFile: 'Do not write barrel files. Import from the file that declares the code.',
       reExport: 'Do not re-export. Import from the file that declares the code.',
-      typesOnly: 'A .types.ts file exports only types.',
       oneFunction: 'Export one function per file. Move "{{name}}" to its own file.',
       onlyFunction:
         'A function file exports only its function and its types. Move the shared constant "{{name}}" to <noun>.ts.',
@@ -90,14 +88,6 @@ module.exports = {
         }
       },
       'Program:exit'() {
-        if (base.endsWith('.types')) {
-          for (const entry of [...functions, ...values]) {
-            context.report({ node: entry.node, messageId: 'typesOnly' });
-          }
-
-          return;
-        }
-
         if (hasClass || functions.length === 0) {
           return;
         }

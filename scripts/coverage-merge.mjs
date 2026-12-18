@@ -8,20 +8,21 @@ import { join, relative, resolve, sep } from 'node:path';
 import libCoverage from 'istanbul-lib-coverage';
 import libReport from 'istanbul-lib-report';
 import reports from 'istanbul-reports';
+import { isTypeOnlySource } from './is-type-only-source.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const inputs = ['coverage/unit/coverage-final.json', 'coverage/integration/coverage-final.json'];
 const outputDir = join(root, 'coverage/merged');
 
 const toPosix = (path) => relative(root, path).split(sep).join('/');
-// A .types.ts file holds only types (checked by ESLint), so it has no code to cover.
+// A file with only types has no code after the compilation, so it has no code to cover.
 const isCountedSource = (path) => {
   const file = toPosix(path);
   return (
     file.startsWith('src/app/') &&
     file.endsWith('.ts') &&
     !file.endsWith('.spec.ts') &&
-    !file.endsWith('.types.ts')
+    !isTypeOnlySource(readFileSync(path, 'utf8'))
   );
 };
 

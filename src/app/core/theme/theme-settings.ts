@@ -1,6 +1,6 @@
 import { computed, DestroyRef, DOCUMENT, effect, inject, Service, signal } from '@angular/core';
 import { PREFERS_DARK_QUERY, THEME_STORAGE } from './theme-tokens';
-import { type ThemePreference } from './theme.types';
+import { type ThemePreference } from './theme-preference';
 
 /** Theme that the app shows: light or dark. */
 type ResolvedTheme = Exclude<ThemePreference, 'system'>;
