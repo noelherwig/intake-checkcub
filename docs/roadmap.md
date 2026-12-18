@@ -14,3 +14,6 @@ The scope of this version is one feature: a leader takes the attendance for a Fr
 | Excused status     | Add the status "excused" (afgemeld) next to present and absent.                           | Present and absent are enough for the first version. One tap per cub keeps the screen simple. |
 | Absence note       | Let a leader add a short reason, such as "sick" or "on holiday".                          | It adds data and UI. It is only useful after the excused status exists.                       |
 | Other meeting days | Support camps, extra meetings and cancelled Fridays with a list of meetings from the API. | The group meets on Fridays. A list of meetings adds a second concept next to attendance.      |
+| Login and roles    | Add a login with roles, such as leader and admin.                                         | The demo has one type of user. A login adds a second feature and a backend.                   |
+| Dutch UI           | Translate the UI to Dutch with Angular i18n. The leaders in the group speak Dutch.        | One language keeps the first version small. The UI text is in English for now.                |
+| Offline draft      | Keep unsaved changes on the device and send them when the network is back.                | A failed save shows a retry status. Offline sync adds a lot of state.                         |
