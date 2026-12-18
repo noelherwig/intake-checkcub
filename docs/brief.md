@@ -1,6 +1,6 @@
 # Coding assignment | Spektakelstuk
 
-> Source: \<REDACTED> — _Spektakelstuk – Coding Assignment_ (PDF, 3 pages). Transcribed verbatim.
+> Source: \<REDACTED> — _Spektakelstuk – Coding Assignment_ (PDF, 3 pages). Transcribed verbatim. The project context is in [background.md](background.md).
 
 ## Welkom
 
