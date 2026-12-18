@@ -1,6 +1,7 @@
-import { provideHttpClient } from '@angular/common/http';
+import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { firstValueFrom } from 'rxjs';
 import { MemberApi } from './member-api';
 import { type Member } from './member';
 
@@ -10,26 +11,24 @@ const CUBS: Member[] = [
 ];
 
 describe('MemberApi', () => {
-  it('should load the members from the members endpoint', () => {
+  it('should load the members from the members endpoint', async () => {
     const { memberApi, httpTesting } = createMemberApi();
-    let loadedMembers: Member[] | undefined;
 
-    memberApi.getMembers().subscribe((members) => (loadedMembers = members));
+    const membersPromise = firstValueFrom(memberApi.getMembers());
     httpTesting.expectOne({ method: 'GET', url: 'api/members' }).flush(CUBS);
 
-    expect(loadedMembers).toEqual(CUBS);
+    expect(await membersPromise).toEqual(CUBS);
   });
 
-  it('should give an error when the members endpoint fails', () => {
+  it('should give an HTTP error when the members endpoint fails', async () => {
     const { memberApi, httpTesting } = createMemberApi();
-    let loadError: unknown;
 
-    memberApi.getMembers().subscribe({ error: (error: unknown) => (loadError = error) });
+    const membersPromise = firstValueFrom(memberApi.getMembers());
     httpTesting
       .expectOne('api/members')
       .flush('Server error', { status: 500, statusText: 'Internal Server Error' });
 
-    expect(loadError).toBeDefined();
+    await expect(membersPromise).rejects.toBeInstanceOf(HttpErrorResponse);
   });
 });
 
