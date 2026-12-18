@@ -19,7 +19,7 @@ function isThemePreference(storedValue: unknown): storedValue is ThemePreference
  * resulting theme to the document and stores the preference.
  */
 @Service()
-export class ThemeService {
+export class ThemeSettings {
   private readonly document = inject(DOCUMENT);
   private readonly storage = inject(THEME_STORAGE);
   private readonly prefersDarkQuery = inject(PREFERS_DARK_QUERY);

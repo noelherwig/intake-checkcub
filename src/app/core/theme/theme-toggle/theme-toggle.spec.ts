@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { lucideMoon, lucideSun } from '@ng-icons/lucide';
 import { render, screen, within } from '@testing-library/angular';
-import { ThemeService } from '../theme.service';
+import { ThemeSettings } from '../theme-settings';
 import { ThemeToggle } from './theme-toggle';
 
 describe('ThemeToggle', () => {
@@ -25,14 +25,14 @@ describe('ThemeToggle', () => {
 });
 
 async function renderToggle(resolvedTheme: 'light' | 'dark') {
-  const fakeThemeService = {
+  const fakeThemeSettings = {
     resolvedTheme: signal(resolvedTheme),
     preference: signal(resolvedTheme),
     setPreference: () => undefined,
   };
 
   return render(ThemeToggle, {
-    providers: [{ provide: ThemeService, useValue: fakeThemeService }],
+    providers: [{ provide: ThemeSettings, useValue: fakeThemeSettings }],
   });
 }
 
