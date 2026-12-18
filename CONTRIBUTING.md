@@ -283,6 +283,7 @@ Review checks these rules.
 
 - Write an ADR for each architectural decision: `pnpm adr:new "Title"`. See
   [docs/adr](docs/adr/README.md).
+- Set the final status of an ADR before the merge. `pnpm adr:check` checks this in CI.
 - Write an RFC for a large change that needs discussion first: `pnpm rfc:new "Title"`. See
   [docs/rfc](docs/rfc/README.md).
 - Get approval from the project owner before you add a dependency. Record the dependency in an ADR.

@@ -52,6 +52,8 @@ pnpm start                     # http://localhost:4200
 | `pnpm ng g @spartan-ng/cli:ui <name>` | Adds a Spartan component                                    |
 | `pnpm adr:new "Title"`                | Makes a new architecture decision record                    |
 | `pnpm rfc:new "Title"`                | Makes a new request for comments                            |
+| `pnpm adr:check`                      | Checks that each ADR has a final status                     |
+| `pnpm test:scripts`                   | Runs the tests of the repository scripts (`node:test`)      |
 
 ## Start a new project from this template
 

@@ -22,6 +22,8 @@ jobs:
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
+      - run: pnpm test:scripts
+      - run: pnpm adr:check
       - run: pnpm audit --audit-level high
 
   test:
