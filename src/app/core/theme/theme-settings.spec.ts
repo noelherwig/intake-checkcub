@@ -2,9 +2,9 @@ import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FakeMediaQuery } from '@testing/fake-media-query';
 import { PREFERS_DARK_QUERY, THEME_STORAGE } from './theme-tokens';
-import { THEME_STORAGE_KEY, ThemeService } from './theme.service';
+import { THEME_STORAGE_KEY, ThemeSettings } from './theme-settings';
 
-describe('ThemeService', () => {
+describe('ThemeSettings', () => {
   afterEach(() => {
     document.documentElement.classList.remove('dark');
     document.documentElement.style.colorScheme = '';
@@ -14,36 +14,36 @@ describe('ThemeService', () => {
     it('should default to the system preference when nothing is stored', () => {
       provideFakes({ stored: null });
 
-      const themeService = createThemeService();
+      const themeSettings = createThemeSettings();
 
-      expect(themeService.preference()).toBe('system');
+      expect(themeSettings.preference()).toBe('system');
     });
 
     it('should ignore an invalid stored value', () => {
       provideFakes({ stored: 'purple' });
 
-      const themeService = createThemeService();
+      const themeSettings = createThemeSettings();
 
-      expect(themeService.preference()).toBe('system');
+      expect(themeSettings.preference()).toBe('system');
     });
 
     it('should restore and apply a stored preference', () => {
       provideFakes({ stored: 'dark' });
 
-      const themeService = createThemeService();
+      const themeSettings = createThemeSettings();
 
-      expect(themeService.preference()).toBe('dark');
+      expect(themeSettings.preference()).toBe('dark');
       expect(getRootElement()).toHaveClass('dark');
     });
 
     it('should apply and store an explicit preference', () => {
       const { fakeStorage } = provideFakes({ isSystemDark: true });
-      const themeService = createThemeService();
+      const themeSettings = createThemeSettings();
 
-      themeService.setPreference('light');
+      themeSettings.setPreference('light');
       TestBed.tick();
 
-      expect(themeService.resolvedTheme()).toBe('light');
+      expect(themeSettings.resolvedTheme()).toBe('light');
       expect(getRootElement()).not.toHaveClass('dark');
       expect(fakeStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
     });
@@ -53,19 +53,19 @@ describe('ThemeService', () => {
     it('should fall back to "system" when storage cannot be read', () => {
       provideFakes({ fakeStorage: createBlockedStorage() });
 
-      const themeService = createThemeService();
+      const themeSettings = createThemeSettings();
 
-      expect(themeService.preference()).toBe('system');
+      expect(themeSettings.preference()).toBe('system');
     });
 
     it('should keep working when storage cannot be written', () => {
       provideFakes({ fakeStorage: createBlockedStorage() });
-      const themeService = createThemeService();
+      const themeSettings = createThemeSettings();
 
-      themeService.setPreference('dark');
+      themeSettings.setPreference('dark');
       TestBed.tick();
 
-      expect(themeService.resolvedTheme()).toBe('dark');
+      expect(themeSettings.resolvedTheme()).toBe('dark');
     });
   });
 
@@ -73,19 +73,19 @@ describe('ThemeService', () => {
     it('should resolve to light while the operating system prefers light', () => {
       provideFakes({ isSystemDark: false });
 
-      const themeService = createThemeService();
+      const themeSettings = createThemeSettings();
 
-      expect(themeService.resolvedTheme()).toBe('light');
+      expect(themeSettings.resolvedTheme()).toBe('light');
     });
 
     it('should follow the operating system while the preference is "system"', () => {
       const { fakeMediaQuery } = provideFakes({ isSystemDark: false });
-      const themeService = createThemeService();
+      const themeSettings = createThemeSettings();
 
       fakeMediaQuery.change(true);
       TestBed.tick();
 
-      expect(themeService.resolvedTheme()).toBe('dark');
+      expect(themeSettings.resolvedTheme()).toBe('dark');
       expect(getRootElement()).toHaveClass('dark');
       expect(getRootElement().style.colorScheme).toBe('dark');
     });
@@ -93,14 +93,14 @@ describe('ThemeService', () => {
     it('should listen to the operating system after creation', () => {
       const { fakeMediaQuery } = provideFakes();
 
-      createThemeService();
+      createThemeSettings();
 
       expect(fakeMediaQuery.listenerCount).toBe(1);
     });
 
     it('should stop listening to the operating system when destroyed', () => {
       const { fakeMediaQuery } = provideFakes();
-      createThemeService();
+      createThemeSettings();
 
       TestBed.resetTestingModule();
 
@@ -136,10 +136,10 @@ function provideFakes(
   return { fakeStorage, fakeMediaQuery };
 }
 
-function createThemeService(): ThemeService {
-  const themeService = TestBed.inject(ThemeService);
+function createThemeSettings(): ThemeSettings {
+  const themeSettings = TestBed.inject(ThemeSettings);
   TestBed.tick();
-  return themeService;
+  return themeSettings;
 }
 
 function getRootElement(): HTMLElement {

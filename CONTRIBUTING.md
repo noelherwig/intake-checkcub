@@ -142,6 +142,9 @@ ESLint checks the folder, the template file and the spec file (`local/component-
 - Use the built-in control flow: `@if`, `@for` and `@switch`.
 - Use self-closing tags.
 - Name files with the Angular style guide: `home.ts`, not `home.component.ts`.
+- Name a service after its task, without a type suffix: `theme-settings.ts` exports
+  `ThemeSettings`. Do not write `theme.service.ts` or `ThemeService`.
+- Mark a service with `@Service()`. Do not use `@Injectable({ providedIn: 'root' })`.
 - Do not use `window`, `document`, `localStorage` or `matchMedia` directly in components or
   services. Inject them through `DOCUMENT` or an `InjectionToken`. An example is
   `core/theme/theme-tokens.ts`.
@@ -165,7 +168,7 @@ ESLint checks the folder, the template file and the spec file (`local/component-
 Each name tells what it contains and names its subject: `isDeliveryLate`, not `result`, `late` or
 `isValid`.
 
-- A function name starts with a verb: `createThemeService`.
+- A function name starts with a verb: `createThemeSettings`.
 - A function that converts a value starts with `to`: `toCamelCase`.
 - Angular function types (interceptors, guards and resolvers) use the Angular name pattern:
   `errorInterceptor`, `authGuard`.
@@ -265,12 +268,12 @@ Each test file has this order:
 ```ts
 it('should apply and store an explicit preference', () => {
   const { fakeStorage } = provideFakes({ isSystemDark: true });
-  const themeService = createThemeService();
+  const themeSettings = createThemeSettings();
 
-  themeService.setPreference('light');
+  themeSettings.setPreference('light');
   TestBed.tick();
 
-  expect(themeService.resolvedTheme()).toBe('light');
+  expect(themeSettings.resolvedTheme()).toBe('light');
   expect(fakeStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
 });
 ```

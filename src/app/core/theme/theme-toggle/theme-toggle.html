@@ -16,8 +16,8 @@
       <button
         hlmDropdownMenuRadio
         type="button"
-        [checked]="themeService.preference() === option.value"
-        (triggered)="themeService.setPreference(option.value)"
+        [checked]="themeSettings.preference() === option.value"
+        (triggered)="themeSettings.setPreference(option.value)"
       >
         <ng-icon [name]="option.icon" aria-hidden="true" />
         {{ option.label }}

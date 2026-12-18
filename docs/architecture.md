@@ -34,7 +34,7 @@ src/
 │   │   ├── http/              HTTP interceptors (errorInterceptor)
 │   │   ├── not-found/         page for the wildcard route (NotFound)
 │   │   ├── shell/             Shell component (header, skip link, <router-outlet>)
-│   │   └── theme/             ThemeService, browser API tokens, theme types
+│   │   └── theme/             ThemeSettings, browser API tokens, theme types
 │   │       └── theme-toggle/  ThemeToggle component
 │   ├── shared/                reusable code without business logic
 │   └── features/
@@ -116,7 +116,7 @@ They inject these APIs through `DOCUMENT` or an `InjectionToken`. The theme toke
 ## Theme and styling
 
 - The theme variables for light and dark are in `src/styles.css`.
-- `ThemeService` adds or removes the `dark` class on `<html>`.
+- `ThemeSettings` adds or removes the `dark` class on `<html>`.
 - The user chooses light, dark or system in the theme toggle in the shell.
 - The app stores the choice in `localStorage`.
 - An inline script in `src/index.html` applies the stored theme before Angular starts.
