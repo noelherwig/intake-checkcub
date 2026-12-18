@@ -6,7 +6,9 @@ app is in [docs/architecture.md](docs/architecture.md). The e2e rules are in
 
 ## Contents
 
+- [Planning](#planning)
 - [Workflow](#workflow)
+- [Work with Claude Code](#work-with-claude-code)
 - [Commits and pull requests](#commits-and-pull-requests)
 - [Definition of done](#definition-of-done)
 - [Files in `src/app`](#files-in-srcapp)
@@ -23,15 +25,48 @@ app is in [docs/architecture.md](docs/architecture.md). The e2e rules are in
 - [Writing rules](#writing-rules)
 - [Decisions, proposals and dependencies](#decisions-proposals-and-dependencies)
 
+## Planning
+
+Plan the work in vertical slices. See
+[ADR-0006](docs/adr/0006-plan-the-work-in-vertical-slices-with-a-human-review-of-each-change.md).
+
+- Make one GitHub milestone for each version.
+- Make one issue for each slice. A slice is a thin change through all layers.
+- Make sure that the app works after the merge of each slice.
+- Write the acceptance criteria in Gherkin in the issue.
+- Use the acceptance criteria as the `.feature` file of the slice.
+- When the time runs out, stop after a slice. Add the remaining work to `docs/roadmap.md`.
+
 ## Workflow
 
-1. Make a branch from `main`.
-2. Write the test first. Then write the code.
-3. Commit with a Conventional Commits message.
-4. Open a pull request.
-5. Make sure that CI passes.
+1. Select the next issue in the milestone.
+2. Make a branch from `main`.
+3. Write the test first. Then write the code.
+4. Commit with a Conventional Commits message.
+5. Open a pull request. Write `Closes #<issue>` in the description.
+6. Make sure that CI passes.
+7. Read the full diff. Run the app one time.
+8. Merge the pull request.
 
 Do not push directly to `main`. Do not use `--no-verify` to skip the Git hooks.
+
+## Work with Claude Code
+
+Claude Code writes most of the code. A human owns each decision.
+
+| Step   | Who         | Action                                                                    |
+| ------ | ----------- | ------------------------------------------------------------------------- |
+| Decide | Human       | Select the issue. Answer the open questions. Write an ADR for a decision. |
+| Plan   | Claude Code | Make a plan in plan mode: the files, the tests and the edge cases.        |
+| Check  | Human       | Correct the plan before Claude Code writes code.                          |
+| Build  | Claude Code | Write the failing tests first. Then write the code until all checks pass. |
+| Review | Human       | Read the full diff. Run the app. Ask Claude Code about each unclear line. |
+| Ship   | Claude Code | Commit, push and open the pull request.                                   |
+| Merge  | Human       | Merge the pull request. Claude Code does not merge.                       |
+
+- Do not merge code that you cannot explain.
+- `.claude/settings.json` blocks the merge commands of the GitHub CLI for Claude Code.
+- Turn a repeated mistake into a lint rule, a CI check or a rule in this file.
 
 ## Commits and pull requests
 

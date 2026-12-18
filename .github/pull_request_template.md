@@ -1,6 +1,8 @@
 ## Change
 
-<!-- Write what this pull request changes. Link the issue, the RFC or the ADR if one exists. -->
+<!-- Write what this pull request changes. Link the RFC or the ADR if one exists. -->
+
+Closes #
 
 ## Verification
 

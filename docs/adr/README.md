@@ -24,5 +24,6 @@ This folder holds the architecture decisions of the project. Each decision is on
 - [ADR-0003](./0003-save-the-attendance-with-a-debounced-autosave.md): Save the attendance with a debounced autosave
 - [ADR-0004](./0004-merge-pull-requests-with-a-squash-merge.md): Merge pull requests with a squash merge
 - [ADR-0005](./0005-merge-an-adr-only-with-a-final-status.md): Merge an ADR only with a final status
+- [ADR-0006](./0006-plan-the-work-in-vertical-slices-with-a-human-review-of-each-change.md): Plan the work in vertical slices with a human review of each change
 
 <!-- adr-index:end -->
