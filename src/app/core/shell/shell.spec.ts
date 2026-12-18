@@ -41,10 +41,7 @@ describe('Shell', () => {
   it('should link the app name to the home page', async () => {
     await renderShell();
 
-    expect(screen.getByRole('link', { name: 'Intake Checkcub' })).toHaveAttribute(
-      'href',
-      '/',
-    );
+    expect(screen.getByRole('link', { name: 'Intake Checkcub' })).toHaveAttribute('href', '/');
   });
 });
 

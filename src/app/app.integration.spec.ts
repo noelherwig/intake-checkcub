@@ -9,9 +9,7 @@ describe('App routes', () => {
   it('should show the home page at the root URL', async () => {
     await renderApp('/');
 
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(
-      'Intake Checkcub',
-    );
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Intake Checkcub');
   });
 
   it('should show the not-found page for an unknown route', async () => {
