@@ -26,6 +26,8 @@
     "e2e:ui": "bddgen && playwright test --ui",
     "adr:new": "node scripts/new-doc.mjs adr",
     "rfc:new": "node scripts/new-doc.mjs rfc",
+    "adr:check": "node scripts/check-adr-status.mjs",
+    "test:scripts": "node --test \"scripts/**/*.test.mjs\"",
     "prepare": "husky"
   },
   "dependencies": {

@@ -9,6 +9,9 @@ This folder holds the architecture decisions of the project. Each decision is on
   ADR to the index below.
 - Give each ADR one of these statuses: `proposed`, `accepted`, `rejected`, `deprecated` or
   `superseded by ADR-XXXX`.
+- Set the final status before you merge the ADR. The merge is the decision. `pnpm adr:check`
+  fails in CI when an ADR is `proposed` or has an unknown status. See
+  [ADR-0005](./0005-merge-an-adr-only-with-a-final-status.md).
 - Do not change the decision in an accepted ADR. Write a new ADR that supersedes it.
 - Start with an [RFC](../rfc/README.md) when a change needs discussion first.
 
@@ -20,5 +23,6 @@ This folder holds the architecture decisions of the project. Each decision is on
 - [ADR-0002](./0002-mock-the-api-with-msw.md): Mock the API with MSW
 - [ADR-0003](./0003-save-the-attendance-with-a-debounced-autosave.md): Save the attendance with a debounced autosave
 - [ADR-0004](./0004-merge-pull-requests-with-a-squash-merge.md): Merge pull requests with a squash merge
+- [ADR-0005](./0005-merge-an-adr-only-with-a-final-status.md): Merge an ADR only with a final status
 
 <!-- adr-index:end -->

@@ -43,7 +43,7 @@ src/
 libs/ui/                       generated Spartan helm components (@spartan-ng/helm/<name>)
 e2e/                           Playwright BDD features and steps
 eslint-rules/                  local ESLint rules
-scripts/                       repository scripts (coverage, Pages base href, e2e server, ADR and RFC files)
+scripts/                       repository scripts (coverage, Pages base href, e2e server, ADR and RFC files, ADR check)
 docs/                          architecture, ADRs and RFCs
 ```
 
@@ -194,4 +194,5 @@ A deployment of `main` does not depend on a release.
 
 1. Write an RFC first when the change needs discussion (`pnpm rfc:new "Title"`).
 2. Record the decision in an ADR (`pnpm adr:new "Title"`).
-3. Update this page in the same pull request.
+3. Set the final status of the ADR before the merge. `pnpm adr:check` fails in CI on `proposed`.
+4. Update this page in the same pull request.
