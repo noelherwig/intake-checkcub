@@ -95,18 +95,21 @@ A change is done when all these conditions are true:
 | A function that other files use     | Its own file: `is-late.ts` exports `isLate`    |
 | A function that only one file uses  | Private in that file                           |
 | A type that belongs to one function | The file of that function                      |
-| A type that several files share     | `<noun>.types.ts`                              |
+| A type that several files share     | A type file: `theme-preference.ts`             |
 | A shared constant                   | `<noun>.ts`                                    |
 | A component                         | Its own folder: `shell/shell.ts`               |
 | A service or a directive            | Its own file. It is not a plain function file. |
 
 - A plain function file exports one function. The function name is the file name in camelCase.
 - Each function file has its own spec file.
-- A `.types.ts` file exports only types.
+- A type file has the name of its type: `theme-preference.ts` exports `ThemePreference`.
+- A type file with related types has the name of their common topic: `member.ts`.
+- A type file exports only types. Do not use a type suffix such as `.types.ts`.
 - Do not write barrel files (`index.ts`, `export … from`).
 
-The local ESLint rule `local/one-function-per-file` checks the function files, the spec files, the
-`.types.ts` files and the barrel files. Review checks if a function or a type is shared.
+The local ESLint rule `local/one-function-per-file` checks the function files, the spec files and
+the barrel files. The coverage check finds a type file from its content, not from its name. Review
+checks the names of the type files, and if a function or a type is shared.
 
 ## Components
 
@@ -295,7 +298,7 @@ be in the project.
 - `pnpm test:coverage` fails below 100%. CI runs the same check.
 - When the report shows untested own code, add a test or remove the code.
 - When you cannot test code, change its design or remove it.
-- The report does not include `*.types.ts`, `src/main.ts`, `libs/ui`, `src/testing` and test
+- The report does not include type files, `src/main.ts`, `libs/ui`, `src/testing` and test
   files.
 
 ## Writing rules
