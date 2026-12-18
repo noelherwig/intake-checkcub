@@ -64,7 +64,8 @@ Claude Code writes most of the code. A human owns each decision.
 | Ship   | Claude Code | Commit, push and open the pull request.                                   |
 | Merge  | Human       | Merge the pull request. Claude Code does not merge.                       |
 
-- Do not merge code that you cannot explain.
+- Do not merge code that you cannot explain. The only exception is the generated code in
+  `libs/ui` (ADR-0009).
 - `.claude/settings.json` blocks the merge commands of the GitHub CLI for Claude Code.
 - Turn a repeated mistake into a lint rule, a CI check or a rule in this file.
 
@@ -165,6 +166,9 @@ ESLint checks the folder, the template file and the spec file (`local/component-
 - Change the theme variables in `src/styles.css`.
 - The Spartan CLI generates the code in `libs/ui`. Change it only on purpose, and keep the Spartan
   conventions there.
+- The review does not cover the generated code in `libs/ui`. A change to that code is own code,
+  and the review covers it. See
+  [ADR-0009](docs/adr/0009-accept-the-generated-spartan-components-without-a-review.md).
 
 ## Names
 
