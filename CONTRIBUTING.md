@@ -227,6 +227,7 @@ ESLint (`eslint-plugin-jsdoc`) checks this. The fixer of ESLint does not add emp
 
 - Do not use `any`.
 - Do not use non-null assertions in app code.
+- Do not write `#` private members. Use the TypeScript `private` keyword. ESLint checks this.
 - Do not write inline `eslint-disable` comments.
 - Do not write coverage-ignore comments. A lint rule blocks them.
 - Do not hardcode the base href or the repository name. CI calculates the Pages paths.
