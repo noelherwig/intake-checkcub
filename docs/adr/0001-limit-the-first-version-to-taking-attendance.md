@@ -10,8 +10,8 @@ decision-makers: Noël Herwig
 
 Checkcub is an attendance app for a scout cub group. The group meets every Friday. The app is the
 coding assignment for \<REDACTED> (see [the brief](../brief.md)). The brief says that one good feature
-is better than five half features. An earlier attempt had attendance, an absence rule, a Django
-backend and an AI agent. That scope was too large for the time.
+is better than five half features. An earlier plan for this app had attendance, an absence rule, a
+Django backend and an AI agent. That scope was too large for the time.
 
 ## Decision Drivers
 
@@ -70,5 +70,5 @@ The [roadmap](../roadmap.md) lists each omitted item, with the reason.
 ### Both features, each with less depth
 
 - Good, because the demo shows more.
-- Bad, because the earlier attempt shows that this scope is too large.
+- Bad, because the earlier plan shows that this scope is too large for the time.
 - Bad, because the brief prefers one good feature.
