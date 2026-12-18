@@ -238,6 +238,9 @@ ESLint (`eslint-plugin-jsdoc`) checks this. The fixer of ESLint does not add emp
 
 - Put each test in the cheapest layer that can prove the behaviour.
 - Do not test the same behaviour in two layers.
+- Name a test double after its role. A fake gives working behaviour or fixed values:
+  `fakeStorage`. A spy or a mock checks calls: `consoleErrorSpy`.
+- Call the MSW stand-in for the backend the mock API: `mock-api/`.
 - Find elements by role and accessible name. Do not use CSS selectors.
 - Follow the e2e rules in [e2e/CLAUDE.md](e2e/CLAUDE.md).
 
