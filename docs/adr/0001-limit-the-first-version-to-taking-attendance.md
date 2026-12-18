@@ -11,7 +11,8 @@ decision-makers: Noël Herwig
 Checkcub is an attendance app for a scout cub group. The group meets every Friday. The app is the
 coding assignment for \<REDACTED> (see [the brief](../brief.md)). The brief says that one good feature
 is better than five half features. An earlier plan for this app had attendance, an absence rule, a
-Django backend and an AI agent. That scope was too large for the time.
+Django backend and an AI agent. That plan stayed in the planning phase. No code was written for it.
+The scope was too large for the time.
 
 ## Decision Drivers
 
