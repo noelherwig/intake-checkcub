@@ -245,6 +245,8 @@ ESLint (`eslint-plugin-jsdoc`) checks this. The fixer of ESLint does not add emp
   `fakeStorage`. A spy or a mock checks calls: `consoleErrorSpy`.
 - Call the MSW stand-in for the backend the mock API: `mock-api/`.
 - Find elements by role and accessible name. Do not use CSS selectors.
+- Define the API data in each test. Do not import `mock-api/`. See
+  [ADR-0007](docs/adr/0007-keep-the-mock-api-outside-src-and-let-each-test-own-its-data.md).
 - Follow the e2e rules in [e2e/CLAUDE.md](e2e/CLAUDE.md).
 
 ## Test layout

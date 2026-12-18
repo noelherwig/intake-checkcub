@@ -22,7 +22,7 @@ are in the [ADRs](./adr/README.md).
 
 ```
 src/
-├── main.ts                    bootstrap only
+├── main.ts                    bootstrap of the real app (mock-api/main.ts loads it)
 ├── styles.css                 Tailwind and the Spartan theme variables (semantic tokens)
 ├── app/
 │   ├── app.ts, app.html       root component
@@ -38,8 +38,9 @@ src/
 │   │       └── theme-toggle/  ThemeToggle component
 │   ├── shared/                reusable code without business logic
 │   └── features/
-│       └── home/              one folder for each lazy-loaded feature (Home)
+│       └── attendance/        one folder for each lazy-loaded feature (Attendance, MemberApi)
 └── testing/                   test setup and test helpers
+mock-api/                      MSW stand-in for the backend, and the build entry point (ADR-0007)
 libs/ui/                       generated Spartan helm components (@spartan-ng/helm/<name>)
 e2e/                           Playwright BDD features and steps
 eslint-rules/                  local ESLint rules
@@ -59,6 +60,7 @@ error.
 | `features/<name>`                                       | its own folder, `core`, `shared`, `libs/ui` |
 | `shared`                                                | `shared`, `libs/ui`                         |
 | `*.spec.ts`                                             | the code above, and `src/testing`           |
+| `mock-api`                                              | `src/main.ts`, the `*.types.ts` contracts   |
 
 ```
           root (app.ts, app.config.ts, app.routes.ts)
@@ -74,6 +76,7 @@ error.
   that code to `shared` or `core`.
 - Code without business logic goes to `shared`. App-wide code and singletons go to `core`.
 - Use the path aliases `@core/*`, `@shared/*`, `@features/*` and `@testing/*`.
+- Code in `src/` and `e2e/` does not import `mock-api/`. Only the running app uses the mock API.
 
 ### Where code goes
 
@@ -87,6 +90,17 @@ error.
 | A test helper, a fake, a setup file                      | `src/testing/`                                         |
 
 ## Runtime wiring
+
+The build starts in `mock-api/main.ts` (the `browser` option in `angular.json`):
+
+1. `mock-api/main.ts` starts the MSW service worker with the handlers in `mock-api/handlers.ts`.
+   The worker URL comes from the base href.
+2. Then it imports `src/main.ts`, which starts Angular. Angular also starts when the worker fails.
+3. The app calls the API with relative URLs, for example `api/members`. The URLs resolve against
+   the base href, so they work under each GitHub Pages path.
+
+A real backend replaces the mock API without changes in `src/`. See
+[ADR-0007](./adr/0007-keep-the-mock-api-outside-src-and-let-each-test-own-its-data.md).
 
 `app.config.ts` registers these app-wide providers:
 
@@ -131,6 +145,14 @@ The project has three test layers.
 | Integration | `*.integration.spec.ts`    | next to the feature or root files | Vitest, real Chromium | `pnpm test:integration` |
 | E2E         | `*.feature` + `*.steps.ts` | `e2e/features/@<area>/`           | Playwright BDD        | `pnpm e2e`              |
 
+Each test defines its own API data. No test uses `mock-api/`.
+
+| Layer       | API responses                                                                       |
+| ----------- | ----------------------------------------------------------------------------------- |
+| Unit        | `provideHttpClientTesting()`, or a fake service                                     |
+| Integration | `apiWorker.use()` in the test. `src/testing/api-worker.ts` starts without handlers. |
+| E2E         | `network.use()` in a step. The `network` fixture comes from `@msw/playwright`.      |
+
 ### Integration tests
 
 Integration tests are in `src/`, next to the code that they test. There is no separate folder.
@@ -144,7 +166,7 @@ The `integration` configuration of the `test` target in `angular.json` runs each
 | A `core` area that needs a real browser         | `src/app/core/<area>/<area>.integration.spec.ts`     |
 
 Render the app with the real providers from `appConfig`. An example is `renderApp` in
-`app.integration.spec.ts`.
+`app.integration.spec.ts`. A request without a handler fails the test.
 
 ### E2E tests
 
@@ -152,6 +174,8 @@ Render the app with the real providers from `appConfig`. An example is `renderAp
 - `bddgen` writes the generated specs to `.features-gen/`. Git ignores this folder.
 - The tests run against the production build. The build uses the base href `/pages/`.
 - `scripts/serve-pages.mjs` serves the build like GitHub Pages. An unknown URL gives `index.html` with status 404.
+- Playwright blocks service workers. The `network` fixture answers the API requests
+  ([ADR-0008](./adr/0008-control-the-api-in-e2e-tests-with-msw-playwright.md)).
 - Chromium runs on your computer. Chromium, Firefox and WebKit run in CI.
 - The e2e rules are in [`e2e/CLAUDE.md`](../e2e/CLAUDE.md).
 

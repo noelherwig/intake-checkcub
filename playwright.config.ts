@@ -31,6 +31,9 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${port.toString()}${basePath}`,
     trace: 'on-first-retry',
+    // The network fixture (@msw/playwright) routes the API requests with page.route(). The fake
+    // API service worker of the app must not answer them first (ADR-0008).
+    serviceWorkers: 'block',
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },

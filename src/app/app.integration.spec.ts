@@ -1,15 +1,28 @@
 import { render, screen } from '@testing-library/angular';
+import { apiWorker } from '@testing/api-worker';
+import { http, HttpResponse } from 'msw';
 import { App } from './app';
 import { appConfig } from './app.config';
 
 // Integration tests: the real app with its real providers and router. The tests run in a real
-// browser (Vitest browser mode).
+// browser (Vitest browser mode). Each test sets its own API handlers.
 
 describe('App routes', () => {
-  it('should show the home page at the root URL', async () => {
+  it('should show the cubs from the API on the attendance page at the root URL', async () => {
+    apiWorker.use(
+      http.get('*/api/members', () =>
+        HttpResponse.json([
+          { id: 'cub-a', name: 'Ada Example' },
+          { id: 'cub-b', name: 'Ben Example' },
+        ]),
+      ),
+    );
+
     await renderApp('/');
 
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Intake Checkcub');
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Attendance');
+    expect(await screen.findByText('Ada Example')).toBeInTheDocument();
+    expect(screen.getByText('Ben Example')).toBeInTheDocument();
   });
 
   it('should show the not-found page for an unknown route', async () => {

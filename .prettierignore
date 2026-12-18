@@ -6,3 +6,4 @@ test-results
 .features-gen
 pnpm-lock.yaml
 CHANGELOG.md
+public/mockServiceWorker.js
