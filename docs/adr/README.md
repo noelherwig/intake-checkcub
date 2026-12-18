@@ -15,6 +15,7 @@ This folder holds the architecture decisions of the project. Each decision is on
 ## Index
 
 <!-- adr-index:start -->
+
 - [ADR-0001](./0001-limit-the-first-version-to-taking-attendance.md): Limit the first version to taking attendance
 - [ADR-0002](./0002-mock-the-api-with-msw.md): Mock the API with MSW
 - [ADR-0003](./0003-save-the-attendance-with-a-debounced-autosave.md): Save the attendance with a debounced autosave
