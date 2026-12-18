@@ -1,0 +1,18 @@
+# Architecture Decision Records
+
+This folder holds the architecture decisions of the project. Each decision is one file in the
+[MADR](https://adr.github.io/madr/) format.
+
+- Write an ADR when you make an architectural decision. A new dependency is an architectural
+  decision.
+- Run `pnpm adr:new "Short title"` to make a new ADR. The script copies `template.md` and adds the
+  ADR to the index below.
+- Give each ADR one of these statuses: `proposed`, `accepted`, `rejected`, `deprecated` or
+  `superseded by ADR-XXXX`.
+- Do not change the decision in an accepted ADR. Write a new ADR that supersedes it.
+- Start with an [RFC](../rfc/README.md) when a change needs discussion first.
+
+## Index
+
+<!-- adr-index:start -->
+<!-- adr-index:end -->
