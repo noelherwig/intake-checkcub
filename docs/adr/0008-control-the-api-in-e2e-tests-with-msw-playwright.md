@@ -33,14 +33,20 @@ needs no test code.
 - Each step adds its handlers with `network.use()`.
 - `playwright.config.ts` sets `serviceWorkers: 'block'`. The fixture then routes the requests with
   `page.route()`.
+- Each browser also has a smoke project, for example `chromium-smoke`. It sets
+  `serviceWorkers: 'allow'` and runs only the scenarios with the tag `@smoke`. The mock API of
+  the build then answers the requests. A smoke scenario checks that data shows. It does not check
+  the data of the mock API (ADR-0007).
 - A request without a handler goes to the server. The server gives a 404 for an unknown API path.
 
 ### Consequences
 
 - Good, because the steps read like MSW handlers in the other test layers.
 - Good, because the production build contains no test switch.
-- Bad, because e2e does not test the registration of the service worker. A manual check under a
-  base path and the pull request preview cover it.
+- Good, because the `@smoke` scenarios test the registration of the service worker under the base
+  path.
+- Bad, because the normal scenarios do not test the service worker. Only the few `@smoke`
+  scenarios do.
 - Bad, because `@msw/playwright` is a new development dependency. Its version is below 1.0.
 
 ## Pros and Cons of the Options

@@ -177,6 +177,8 @@ Render the app with the real providers from `appConfig`. An example is `renderAp
 - `scripts/serve-pages.mjs` serves the build like GitHub Pages. An unknown URL gives `index.html` with status 404.
 - Playwright blocks service workers. The `network` fixture answers the API requests
   ([ADR-0008](./adr/0008-control-the-api-in-e2e-tests-with-msw-playwright.md)).
+- The scenarios with the tag `@smoke` run in a separate project for each browser, for example
+  `chromium-smoke`. That project allows service workers, so the mock API of the build answers.
 - Chromium runs on your computer. Chromium, Firefox and WebKit run in CI.
 - The e2e rules are in [`e2e/CLAUDE.md`](../e2e/CLAUDE.md).
 
