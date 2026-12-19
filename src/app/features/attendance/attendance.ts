@@ -1,5 +1,5 @@
-/** The attendance of one meeting. The API sends and receives this shape for each meeting date. */
+/** The attendance of one meeting: which members are present. */
 export interface Attendance {
-  /** The ids of the cubs that are present. A cub that is not in the list is absent. */
+  /** The ids of the members that are present. A member that is not in the list is absent. */
   presentMemberIds: string[];
 }
