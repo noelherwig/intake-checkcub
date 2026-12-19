@@ -40,10 +40,49 @@ The local ESLint rule `local/one-function-per-file` checks the function files, t
 the barrel files. The coverage check finds a type file from its content, not from its name. Review
 checks the names of the type files, and if a function or a type is shared.
 
+### Placement of components
+
+Put a component as close as possible to the code that uses it. See
+[ADR-0010](adr/0010-add-a-pages-layer-above-the-features.md).
+
+| Component                                        | Location                                    |
+| ------------------------------------------------ | ------------------------------------------- |
+| A page: a component that a route loads           | `pages/<page>/`                             |
+| A tab or a sub-page of a page                    | A subfolder in the folder of that page      |
+| A component with domain state or domain logic    | `features/<name>/<component>/`              |
+| A child component that only one component uses   | A subfolder in the folder of that component |
+| A domain component that several pages use        | The folder of its feature                   |
+| A component without domain logic that others use | `shared/`                                   |
+| A component of the app layout, such as the shell | `core/`                                     |
+
+- A page is thin. It sets the layout and the heading, and it shows feature components.
+- A page has no domain state and no domain logic. Put that in a feature component.
+- A tab is also a page. The rules for a page also apply to a tab.
+- When a second user needs a component, move the component to the folder in the table above.
+- Do not put a shared component directly in `pages/` or `features/`. ESLint reads each folder
+  there as a page or a feature.
+- Do not make type folders such as `components/`, `services/` or `models/`.
+- The tree has no fixed depth limit. Review decides when a tree is too deep.
+
+```
+pages/attendance/
+└── attendance.ts|html|spec.ts          heading and <app-attendance-sheet />
+features/attendance/
+├── attendance-sheet/                   the state and the logic of the sheet
+│   └── attendance-sheet.ts|html|spec.ts
+├── member-api.ts
+└── get-latest-meeting-date.ts
+```
+
+ESLint (`no-restricted-imports`) blocks `inject`, signals and `HttpClient` in a page. A page can
+use `input()` for route parameters. Review checks the other rules.
+
 ## Components
 
 Each component has its own folder with the same name. The folder contains the class, a separate
-template file and a unit spec file:
+template file and a unit spec file. It can also contain the folders of its child components.
+A page folder can also contain the routes file of the page: `<page>-routes.ts`. A component
+folder contains no other files:
 
 ```
 core/shell/
@@ -137,6 +176,10 @@ Each name tells what it contains and names its subject: `isDeliveryLate`, not `r
 - A name tells the result, not the event: `saveDraft`, not `onSaveClick` or `handleSave`. The only
   exception is the Angular method `handleError`.
 - Do not use generic names such as `result`, `data`, `value`, `item`, `temp` or one letter.
+- A page has the name of what the user sees or does, with no suffix: `attendance`, not
+  `attendance-page`.
+- A routes file has a hyphen, not a dot: `attendance-dashboard-routes.ts`. Only the CLI files
+  `app.routes.ts` and `app.config.ts` keep the dot.
 
 ESLint (`@typescript-eslint/naming-convention`) checks the boolean prefixes, the event names and
 the generic names. Review checks the other rules.

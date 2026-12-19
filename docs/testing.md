@@ -13,17 +13,19 @@ layers is in [architecture.md](architecture.md#tests). The e2e rules are in
 
 ## Tests
 
-| Layer       | Use it for                                                    |
-| ----------- | ------------------------------------------------------------- |
-| Unit        | Logic, services and simple components, with fake dependencies |
-| Integration | A full feature: real providers, router and Spartan overlays   |
-| E2E         | User flows in the built app (Gherkin), accessibility          |
+| Layer       | Use it for                                                          |
+| ----------- | ------------------------------------------------------------------- |
+| Unit        | Logic, services and simple components, with fake dependencies       |
+| Integration | A full feature or page: real providers, router and Spartan overlays |
+| E2E         | User flows in the built app (Gherkin), accessibility                |
 
 The file patterns, the locations and the commands of the layers are in
 [architecture.md](architecture.md#tests).
 
 - Put each test in the cheapest layer that can prove the behaviour.
 - Do not test the same behaviour in the unit layer and the integration layer.
+- A page spec tests the heading of the page. It checks one visible sign of each feature
+  component. It does not test the behaviour of a feature. The spec of the feature tests that.
 - The e2e scenarios come from the acceptance criteria
   ([ADR-0006](adr/0006-plan-the-work-in-vertical-slices-with-a-human-review-of-each-change.md)).
   A scenario can test a flow that a unit or integration test also tests.

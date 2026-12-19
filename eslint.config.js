@@ -26,6 +26,15 @@ const NO_PRIVATE_IDENTIFIER = {
 };
 
 /**
+ * Blocks imports of the mock API. Only the running app uses it (ADR-0007). Each block that sets
+ * `no-restricted-imports` must include this pattern, because ESLint replaces the options.
+ */
+const NO_MOCK_API_IMPORT = {
+  group: ['**/mock-api', '**/mock-api/**'],
+  message: 'Only the running app uses the mock API. Tests own their data.',
+};
+
+/**
  * Local rule: coverage-ignore comments are not allowed.
  * Change the design of untestable code or remove it. Do not hide it from the report.
  */
@@ -111,6 +120,8 @@ module.exports = defineConfig([
       'import/resolver': { typescript: { project: './tsconfig.json' } },
       'boundaries/elements': [
         { type: 'core', pattern: 'src/app/core' },
+        // One element for each page: the route targets (ADR-0010).
+        { type: 'page', pattern: 'src/app/pages/*' },
         { type: 'feature', pattern: 'src/app/features/*' },
         { type: 'shared', pattern: 'src/app/shared' },
         { type: 'testing', pattern: 'src/testing' },
@@ -134,7 +145,7 @@ module.exports = defineConfig([
           policies: [
             {
               from: { file: { categories: 'root' } },
-              allow: { to: { element: { types: ['core', 'feature', 'shared', 'ui'] } } },
+              allow: { to: { element: { types: ['page', 'core', 'feature', 'shared', 'ui'] } } },
             },
             {
               from: { file: { categories: ['root', 'entry'] } },
@@ -143,6 +154,11 @@ module.exports = defineConfig([
             {
               from: { element: { type: 'core' } },
               allow: { to: { element: { types: ['core', 'shared', 'ui'] } } },
+            },
+            {
+              // A page does not import a different page.
+              from: { element: { type: 'page' } },
+              allow: { to: { element: { types: ['feature', 'core', 'shared', 'ui'] } } },
             },
             {
               from: { element: { type: 'feature' } },
@@ -188,13 +204,31 @@ module.exports = defineConfig([
     // Only the running app uses the mock API. Each test defines its own API data (ADR-0007).
     files: ['src/**/*.ts', 'e2e/**/*.ts'],
     rules: {
+      'no-restricted-imports': ['error', { patterns: [NO_MOCK_API_IMPORT] }],
+    },
+  },
+  {
+    // A page is thin: it does not inject, store or load data. A feature owns that (ADR-0010).
+    files: ['src/app/pages/**/*.ts'],
+    ignores: ['**/*.spec.ts'],
+    rules: {
       'no-restricted-imports': [
         'error',
         {
-          patterns: [
+          patterns: [NO_MOCK_API_IMPORT],
+          paths: [
             {
-              group: ['**/mock-api', '**/mock-api/**'],
-              message: 'Only the running app uses the mock API. Tests own their data.',
+              name: '@angular/core',
+              importNames: ['inject', 'signal', 'computed', 'linkedSignal', 'resource', 'effect'],
+              message: 'A page has no state. Put the state in a feature component (ADR-0010).',
+            },
+            {
+              name: '@angular/core/rxjs-interop',
+              message: 'A page has no state. Put the state in a feature component (ADR-0010).',
+            },
+            {
+              name: '@angular/common/http',
+              message: 'A page does not load data. Put the request in a feature (ADR-0010).',
             },
           ],
         },
@@ -282,6 +316,20 @@ module.exports = defineConfig([
     // Private members use the TypeScript `private` keyword. This does not apply to libs/ui.
     files: ['src/**/*.ts', 'e2e/**/*.ts', 'mock-api/**/*.ts'],
     rules: { 'no-restricted-syntax': ['error', NO_PRIVATE_IDENTIFIER] },
+  },
+  {
+    // The top-level routes load only pages (ADR-0010). \x2F is a slash in the selector regex.
+    files: ['src/app/app.routes.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        NO_PRIVATE_IDENTIFIER,
+        {
+          selector: String.raw`ImportExpression > Literal[value!=/^(\.\x2F|@)pages\x2F/]`,
+          message: 'The top-level routes load only pages from src/app/pages (ADR-0010).',
+        },
+      ],
+    },
   },
   {
     // One function per file, named after the file, with its own spec file. No barrel files.
