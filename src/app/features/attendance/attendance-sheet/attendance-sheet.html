@@ -15,7 +15,7 @@
     <h2 hlmAlertTitle>The attendance did not load. Try again later.</h2>
   </hlm-alert>
 } @else {
-  <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+  <div class="flex max-w-md flex-wrap items-baseline gap-x-4 gap-y-1">
     <p aria-live="polite" class="font-medium">
       {{ presentMemberCount() }} of {{ members().length }} present
     </p>
@@ -33,7 +33,9 @@
       }
     </p>
     @if (isSaveFailed()) {
-      <button hlmBtn variant="outline" size="sm" (click)="retrySave()">Try again</button>
+      <button hlmBtn variant="outline" size="sm" class="ml-auto" (click)="retrySave()">
+        Try again
+      </button>
     }
   </div>
 
