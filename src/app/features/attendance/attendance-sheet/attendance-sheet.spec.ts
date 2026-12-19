@@ -19,6 +19,8 @@ const FRIDAY_11_DECEMBER_2026 = new Date(2026, 11, 11);
 
 const NO_SAVED_ATTENDANCE: Attendance = { presentMemberIds: [] };
 
+const FAILED_SAVE_RESULT = throwError(() => new Error('The save failed'));
+
 describe('AttendanceSheet', () => {
   it('should show the date of the latest Friday', async () => {
     await renderAttendanceSheet(of(MEMBERS));
@@ -188,6 +190,97 @@ describe('AttendanceSheet', () => {
 
       expect(screen.getByText('Saved')).toBeInTheDocument();
       expect(screen.queryByText('Saving…')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('failed save', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('should show that the save failed when the API returns an error', async () => {
+      const user = setUpUserWithFakeTimers();
+      const { fixture } = await renderAttendanceSheet(of(MEMBERS), {
+        saveResult$: FAILED_SAVE_RESULT,
+      });
+
+      await user.click(screen.getByRole('button', { name: 'Ada Example' }));
+      await waitForAutosave(fixture);
+
+      expect(screen.getByRole('status')).toHaveTextContent('Save failed, try again');
+    });
+
+    it('should not show a try again button after a successful save', async () => {
+      const user = setUpUserWithFakeTimers();
+      const { fixture } = await renderAttendanceSheet(of(MEMBERS));
+
+      await user.click(screen.getByRole('button', { name: 'Ada Example' }));
+      await waitForAutosave(fixture);
+
+      expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+    });
+
+    it('should show a try again button after a failed save', async () => {
+      const user = setUpUserWithFakeTimers();
+      const { fixture } = await renderAttendanceSheet(of(MEMBERS), {
+        saveResult$: FAILED_SAVE_RESULT,
+      });
+
+      await user.click(screen.getByRole('button', { name: 'Ada Example' }));
+      await waitForAutosave(fixture);
+
+      expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    });
+
+    it('should save the full attendance again without the pause after try again', async () => {
+      const user = setUpUserWithFakeTimers();
+      const { fixture, saveAttendanceSpy } = await renderAttendanceSheet(of(MEMBERS), {
+        saveResult$: FAILED_SAVE_RESULT,
+      });
+      await user.click(screen.getByRole('button', { name: 'Ada Example' }));
+      await waitForAutosave(fixture);
+      saveAttendanceSpy.mockReturnValue(of(null));
+
+      await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+      expect(saveAttendanceSpy).toHaveBeenCalledTimes(2);
+      expect(saveAttendanceSpy).toHaveBeenLastCalledWith(FRIDAY_11_DECEMBER_2026, {
+        presentMemberIds: ['member-a'],
+      });
+    });
+
+    it('should show that the attendance is saved after a successful retry', async () => {
+      const user = setUpUserWithFakeTimers();
+      const { fixture, saveAttendanceSpy } = await renderAttendanceSheet(of(MEMBERS), {
+        saveResult$: FAILED_SAVE_RESULT,
+      });
+      await user.click(screen.getByRole('button', { name: 'Ada Example' }));
+      await waitForAutosave(fixture);
+      saveAttendanceSpy.mockReturnValue(of(null));
+
+      await user.click(screen.getByRole('button', { name: 'Try again' }));
+      fixture.detectChanges();
+
+      expect(screen.getByRole('status')).toHaveTextContent('Saved');
+      expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+    });
+
+    it('should save the full attendance after a new tap that follows a failed save', async () => {
+      const user = setUpUserWithFakeTimers();
+      const { fixture, saveAttendanceSpy } = await renderAttendanceSheet(of(MEMBERS), {
+        saveResult$: FAILED_SAVE_RESULT,
+      });
+      await user.click(screen.getByRole('button', { name: 'Ada Example' }));
+      await waitForAutosave(fixture);
+      saveAttendanceSpy.mockReturnValue(of(null));
+
+      await user.click(screen.getByRole('button', { name: 'Ben Example' }));
+      await waitForAutosave(fixture);
+
+      expect(saveAttendanceSpy).toHaveBeenLastCalledWith(FRIDAY_11_DECEMBER_2026, {
+        presentMemberIds: ['member-a', 'member-b'],
+      });
+      expect(screen.getByRole('status')).toHaveTextContent('Saved');
     });
   });
 });

@@ -27,8 +27,14 @@
         @case ('saved') {
           Saved
         }
+        @case ('failed') {
+          Save failed, try again
+        }
       }
     </p>
+    @if (isSaveFailed()) {
+      <button hlmBtn variant="outline" size="sm" (click)="retrySave()">Try again</button>
+    }
   </div>
 
   <ul class="flex max-w-md flex-col gap-2">
