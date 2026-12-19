@@ -31,6 +31,7 @@ src/
 │   ├── app.routes.ts          top-level routes, all lazy
 │   ├── core/                  app-wide code that the app loads one time
 │   │   ├── app-info.ts        app name and similar constants
+│   │   ├── clock/             NOW token for the current date and time
 │   │   ├── error-handling/    GlobalErrorHandler
 │   │   ├── http/              HTTP interceptors (errorInterceptor)
 │   │   ├── not-found/         page for the wildcard route (NotFound)
@@ -128,6 +129,9 @@ Components and services do not use `window`, `document`, `localStorage` or `matc
 They inject these APIs through `DOCUMENT` or an `InjectionToken`. The theme tokens are in
 `core/theme/theme-tokens.ts`. Unit tests replace the tokens with fakes, for example
 `src/testing/fake-media-query.ts`.
+
+Code does not call `new Date()` for the current time. It injects the `NOW` token from
+`core/clock/clock-tokens.ts`. Unit tests replace `NOW` with a fixed date.
 
 ## Theme and styling
 

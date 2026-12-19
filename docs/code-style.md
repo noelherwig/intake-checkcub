@@ -23,6 +23,7 @@ This file contains the rules for the code in `src/`. The process rules are in
 | A type that belongs to one function | The file of that function                      |
 | A type that several files share     | A type file: `theme-preference.ts`             |
 | A shared constant                   | `<noun>.ts`                                    |
+| A constant that only one file uses  | Private in that file                           |
 | A component                         | Its own folder: `shell/shell.ts`               |
 | A service or a directive            | Its own file. It is not a plain function file. |
 
@@ -31,6 +32,8 @@ This file contains the rules for the code in `src/`. The process rules are in
 - A type file has the name of its type: `theme-preference.ts` exports `ThemePreference`.
 - A type file with related types has the name of their common topic: `member.ts`.
 - A type file exports only types. Do not use a type suffix such as `.types.ts`.
+- A constant file can also export the type that comes from the constant: `weekday.ts` exports
+  `WEEKDAY` and `Weekday`.
 - Do not write barrel files (`index.ts`, `export … from`).
 
 The local ESLint rule `local/one-function-per-file` checks the function files, the spec files and
@@ -57,7 +60,8 @@ core/shell/
   browser, for example a Spartan overlay.
 - Do not test the same behaviour in both specs.
 - A component contains only small presentational logic. Put rules and calculations in plain
-  functions. Review checks this.
+  functions. This rule also applies when only the component uses the function. Review checks
+  this.
 
 ESLint checks the folder, the template file and the spec file (`local/component-folder`,
 `component-max-inline-declarations`).
@@ -112,6 +116,8 @@ for example a comparison.
 - Use semantic tokens such as `bg-background` and `text-muted-foreground`.
 - Do not use raw colors. Do not write `dark:` overrides.
 - Change the theme variables in `src/styles.css`.
+- Use the token `success` for a positive status, for example `text-success`. Spartan has no
+  token for it, so `src/styles.css` adds it.
 - The Spartan CLI generates the code in `libs/ui`. Change it only on purpose, and keep the Spartan
   conventions there.
 - The review does not check any code in `libs/ui`, also not a change in it (ADR-0009).

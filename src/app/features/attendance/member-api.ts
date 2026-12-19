@@ -12,7 +12,8 @@ export class MemberApi {
    * Loads the cubs from `GET api/members`. The relative URL resolves against the base href, so the
    * request also works under a GitHub Pages path.
    *
-   * @returns The cubs. The request starts when a subscriber subscribes.
+   * @returns The cubs in alphabetical order of their names. The API sorts them. The request
+   *   starts when a subscriber subscribes.
    */
   getMembers(): Observable<Member[]> {
     return this.http.get<Member[]>('api/members');
