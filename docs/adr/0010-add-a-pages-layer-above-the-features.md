@@ -126,8 +126,9 @@ We use only the layers of Feature-Sliced Design. We do not use these parts:
 
 Because of time constraints, we accept this structure for now. These points stay open:
 
-| Open point                                          | Rule until a new ADR                                  |
-| --------------------------------------------------- | ----------------------------------------------------- |
-| A page connects two features, for example with data | Do not build it. Write an ADR first.                  |
-| The `entities` layer for domain types of all areas  | Keep the types in the feature. Move them with an ADR. |
-| An ESLint check for the depth of the tree           | Review decides when a tree is too deep.               |
+| Open point                                          | Rule until a new ADR                                                  |
+| --------------------------------------------------- | --------------------------------------------------------------------- |
+| A page connects two features, for example with data | Do not build it. Write an ADR first.                                  |
+| The `entities` layer for domain types of all areas  | Keep the types in the feature. Move them with an ADR.                 |
+| An ESLint check for the depth of the tree           | Review decides when a tree is too deep.                               |
+| A stub for the feature components in a page spec    | The page spec renders the real feature components with fake services. |
