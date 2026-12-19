@@ -1,2 +1,13 @@
-/** A day of the week, numbered as `Date.getDay()` numbers it: 0 is Sunday and 6 is Saturday. */
-export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+/** The days of the week, numbered as `Date.getDay()` numbers them. */
+export const WEEKDAY = {
+  sunday: 0,
+  monday: 1,
+  tuesday: 2,
+  wednesday: 3,
+  thursday: 4,
+  friday: 5,
+  saturday: 6,
+} as const;
+
+/** A day of the week, as a number of `WEEKDAY`. */
+export type Weekday = (typeof WEEKDAY)[keyof typeof WEEKDAY];
