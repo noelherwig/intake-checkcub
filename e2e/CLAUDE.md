@@ -62,8 +62,9 @@ ADR-0008.
 
 ## Steps
 
-- Find elements by role and accessible name: `page.getByRole('button', { name: 'Save' })`.
-- Use `getByTestId` only when no accessible alternative exists.
+- Find elements in the order of
+  [Find elements](../CONTRIBUTING.md#find-elements). An example is
+  `page.getByRole('button', { name: 'Save' })`.
 - Do not use fixed waits (`waitForTimeout`). Use web-first assertions (`await expect(...)`).
 - Set the color scheme with `page.emulateMedia({ colorScheme })`. Do not rely on the operating
   system.
