@@ -29,9 +29,16 @@ export const test = base.extend<Fixtures>({
   expectAccessible: async ({ page }, use) => {
     await use(async (target = page) => {
       // A CSS transition, for example after a theme change, gives colors between the two themes.
-      // The scan waits until each transition ends, so axe checks the final colors.
+      // The scan waits until each transition ends, so axe checks the final colors. An endless
+      // animation, for example the pulse of a skeleton, does not end, so the scan ignores it.
       await target.waitForFunction(() =>
-        document.getAnimations().every((animation) => animation.playState !== 'running'),
+        document
+          .getAnimations()
+          .every(
+            (animation) =>
+              animation.playState !== 'running' ||
+              animation.effect?.getTiming().iterations === Infinity,
+          ),
       );
       const axeResults = await new AxeBuilder({ page: target })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

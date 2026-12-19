@@ -62,11 +62,45 @@ describe('AttendanceSheet', () => {
       expect(screen.getByRole('status', { name: 'Loading the members' })).toBeInTheDocument();
     });
 
-    it('should show a loading status while the saved attendance loads', async () => {
+    it('should show hidden placeholder rows instead of the member list while the members load', async () => {
+      await renderAttendanceSheet(NEVER);
+
+      expect(screen.queryByRole('list')).not.toBeInTheDocument();
+      expect(screen.queryByText(/present$/)).not.toBeInTheDocument();
+    });
+
+    it('should show the member names while the saved attendance loads', async () => {
       await renderAttendanceSheet(of(MEMBERS), { savedAttendance: NEVER });
 
-      expect(screen.getByRole('status', { name: 'Loading the members' })).toBeInTheDocument();
-      expect(screen.queryByRole('list')).not.toBeInTheDocument();
+      const memberButtons = within(screen.getByRole('list')).getAllByRole('button');
+
+      expect(memberButtons[0]).toHaveAccessibleName('Ada Example');
+      expect(memberButtons[1]).toHaveAccessibleName('Ben Example');
+    });
+
+    it('should mark the member list as busy and locked while the saved attendance loads', async () => {
+      await renderAttendanceSheet(of(MEMBERS), { savedAttendance: NEVER });
+
+      const memberList = screen.getByRole('list');
+
+      expect(memberList).toHaveAttribute('aria-busy', 'true');
+      expect(memberList).toHaveAttribute('inert');
+    });
+
+    it('should not show a status or a count while the saved attendance loads', async () => {
+      await renderAttendanceSheet(of(MEMBERS), { savedAttendance: NEVER });
+
+      expect(screen.queryByText('Absent')).not.toBeInTheDocument();
+      expect(screen.queryByText(/present$/)).not.toBeInTheDocument();
+    });
+
+    it('should unlock the member list after the saved attendance loads', async () => {
+      await renderAttendanceSheet(of(MEMBERS));
+
+      const memberList = screen.getByRole('list');
+
+      expect(memberList).toHaveAttribute('aria-busy', 'false');
+      expect(memberList).not.toHaveAttribute('inert');
     });
 
     it('should show the saved present members as present', async () => {
@@ -229,6 +263,20 @@ describe('AttendanceSheet', () => {
       expect(
         screen.getByRole('button', { name: 'Ben Example', pressed: true }),
       ).toBeInTheDocument();
+    });
+
+    it('should hide the statuses of the earlier meeting while the new attendance loads', async () => {
+      const { fixture, getAttendanceSpy } = await renderAttendanceSheet(of(MEMBERS), {
+        savedAttendance: of({ presentMemberIds: ['member-a'] }),
+      });
+      getAttendanceSpy.mockReturnValue(NEVER);
+
+      changeMeetingDate(fixture, FRIDAY_4_DECEMBER_2026);
+
+      expect(screen.getByText('Friday 4 December 2026')).toBeInTheDocument();
+      expect(screen.getByRole('list')).toHaveAttribute('aria-busy', 'true');
+      expect(screen.queryByRole('button', { pressed: true })).not.toBeInTheDocument();
+      expect(screen.queryByText('Present')).not.toBeInTheDocument();
     });
 
     it('should give a tap of the new meeting to the autosave with the new meeting date', async () => {

@@ -6,7 +6,7 @@ import { lucideCheck } from '@ng-icons/lucide';
 import { NOW } from '@core/clock/clock-tokens';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmToggleImports } from '@spartan-ng/helm/toggle';
 import { AttendanceApi } from '../attendance-api';
 import { AttendanceAutosave } from '../attendance-autosave';
@@ -18,6 +18,9 @@ import { MeetingNavigation } from './meeting-navigation/meeting-navigation';
 
 /** The attendance of a meeting that has no saved attendance yet. */
 const NO_SAVED_ATTENDANCE: Attendance = { presentMemberIds: [] };
+
+/** The number of placeholder rows while the members load. The real number is not known yet. */
+const PLACEHOLDER_ROW_COUNT = 8;
 
 /**
  * The attendance sheet of one meeting. A leader marks each member as present or absent. The sheet
@@ -31,7 +34,7 @@ const NO_SAVED_ATTENDANCE: Attendance = { presentMemberIds: [] };
     NgIcon,
     HlmAlertImports,
     HlmButtonImports,
-    HlmSpinnerImports,
+    HlmSkeletonImports,
     HlmToggleImports,
     MeetingNavigation,
   ],
@@ -63,9 +66,10 @@ export class AttendanceSheet {
     defaultValue: NO_SAVED_ATTENDANCE,
   });
 
-  /** True while the members or the saved attendance load. */
-  protected readonly isLoading = computed(
-    () => this.memberList.isLoading() || this.savedAttendance.isLoading(),
+  /** The placeholder rows that the sheet shows while the members load. */
+  protected readonly placeholderRows = Array.from(
+    { length: PLACEHOLDER_ROW_COUNT },
+    (_, rowIndex) => rowIndex,
   );
 
   /** The ids of the members that are present. The saved attendance gives the start value. */

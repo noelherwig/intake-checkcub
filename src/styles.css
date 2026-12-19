@@ -98,3 +98,17 @@
 @theme inline {
   --color-success: var(--success);
 }
+
+/*
+ * A loading placeholder appears only after a short delay, so a fast load shows no flash. The
+ * placeholder stays transparent during the delay, and then fades in.
+ */
+@utility appear-after-delay {
+  animation: appear-after-delay 150ms ease-out 300ms both;
+}
+
+@keyframes appear-after-delay {
+  from {
+    opacity: 0;
+  }
+}

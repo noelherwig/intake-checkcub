@@ -6,8 +6,17 @@
   }}</time>
 </p>
 
-@if (isLoading()) {
-  <hlm-spinner aria-label="Loading the members" class="text-2xl" />
+<!-- The placeholders appear after a short delay, so a fast load shows no flash. -->
+@if (memberList.isLoading()) {
+  <div
+    role="status"
+    aria-label="Loading the members"
+    class="flex max-w-md appear-after-delay flex-col gap-2"
+  >
+    @for (placeholderRow of placeholderRows; track placeholderRow) {
+      <hlm-skeleton aria-hidden="true" class="h-10 w-full" />
+    }
+  </div>
 } @else if (memberList.error()) {
   <hlm-alert variant="destructive">
     <h2 hlmAlertTitle>The members did not load. Try again later.</h2>
@@ -19,7 +28,13 @@
 } @else {
   <div class="flex max-w-md flex-wrap items-baseline gap-x-4 gap-y-1">
     <p aria-live="polite" class="font-medium">
-      {{ presentMemberCount() }} of {{ members().length }} present
+      @if (savedAttendance.isLoading()) {
+        <span aria-hidden="true" class="block appear-after-delay">
+          <hlm-skeleton class="h-5 w-28" />
+        </span>
+      } @else {
+        {{ presentMemberCount() }} of {{ members().length }} present
+      }
     </p>
     <p role="status" class="text-sm text-muted-foreground">
       @switch (saveStatus()) {
@@ -41,7 +56,13 @@
     }
   </div>
 
-  <ul class="flex max-w-md flex-col gap-2">
+  <!-- While the attendance of a meeting loads, the names stay and the statuses are placeholders.
+       The list is locked, so a tap cannot change the wrong meeting. -->
+  <ul
+    class="flex max-w-md flex-col gap-2"
+    [attr.aria-busy]="savedAttendance.isLoading()"
+    [attr.inert]="savedAttendance.isLoading() ? '' : null"
+  >
     @for (member of members(); track member.id) {
       <li>
         <button
@@ -54,7 +75,11 @@
         >
           {{ member.name }}
           <span aria-hidden="true" class="flex items-center gap-1.5">
-            @if (member.isPresent) {
+            @if (savedAttendance.isLoading()) {
+              <span class="block appear-after-delay">
+                <hlm-skeleton class="h-4 w-14" />
+              </span>
+            } @else if (member.isPresent) {
               <ng-icon name="lucideCheck" class="text-success" />
               Present
             } @else {
