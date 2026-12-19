@@ -1,12 +1,16 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { Component, computed, inject, linkedSignal } from '@angular/core';
+import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck } from '@ng-icons/lucide';
 import { NOW } from '@core/clock/clock-tokens';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmToggleImports } from '@spartan-ng/helm/toggle';
+import { concatMap, debounceTime, map, startWith, Subject } from 'rxjs';
+import { AttendanceApi } from '../attendance-api';
+import { type Attendance } from '../attendance';
+import { AUTOSAVE_DELAY_MS } from '../autosave-delay';
 import { getLatestMeetingDate } from '../get-latest-meeting-date';
 import { MemberApi } from '../member-api';
 import { WEEKDAY } from '../weekday';
@@ -17,9 +21,16 @@ import { WEEKDAY } from '../weekday';
  */
 const MEETING_WEEKDAY = WEEKDAY.friday;
 
+/** The attendance of a meeting that has no saved attendance yet. */
+const NO_SAVED_ATTENDANCE: Attendance = { presentMemberIds: [] };
+
+/** The status of the autosave. The sheet shows no status before the first save. */
+type SaveStatus = 'idle' | 'saving' | 'saved';
+
 /**
  * The attendance sheet of the latest meeting. A leader marks each cub as present or absent. The
- * sheet keeps the status in its state. It does not save the status yet.
+ * sheet loads the saved attendance. After a pause without taps, it saves the full attendance
+ * (ADR-0003).
  */
 @Component({
   selector: 'app-attendance-sheet',
@@ -30,6 +41,7 @@ const MEETING_WEEKDAY = WEEKDAY.friday;
 })
 export class AttendanceSheet {
   private readonly memberApi = inject(MemberApi);
+  private readonly attendanceApi = inject(AttendanceApi);
 
   /** The date of the latest meeting. The sheet shows and changes the attendance of this date. */
   protected readonly meetingDate = getLatestMeetingDate(inject(NOW)(), MEETING_WEEKDAY);
@@ -40,8 +52,43 @@ export class AttendanceSheet {
     defaultValue: [],
   });
 
-  /** The ids of the cubs that are present. All cubs are absent at the start. */
-  private readonly presentCubIds = signal<ReadonlySet<string>>(new Set());
+  /** The saved attendance of the meeting, with the loading and error state. */
+  protected readonly savedAttendance = rxResource({
+    stream: () => this.attendanceApi.getAttendance(this.meetingDate),
+    defaultValue: NO_SAVED_ATTENDANCE,
+  });
+
+  /** True while the cubs or the saved attendance load. */
+  protected readonly isLoading = computed(
+    () => this.members.isLoading() || this.savedAttendance.isLoading(),
+  );
+
+  /** The ids of the cubs that are present. The saved attendance gives the start value. */
+  private readonly presentCubIds = linkedSignal<ReadonlySet<string>>(
+    () => new Set(this.savedAttendance.value().presentMemberIds),
+  );
+
+  /** Each change of the attendance. The autosave waits for a pause in these changes. */
+  private readonly attendanceChanges = new Subject<ReadonlySet<string>>();
+
+  /**
+   * The status of the autosave. Each save sends the full attendance. `concatMap` keeps the saves
+   * in order, so the last save wins.
+   */
+  protected readonly saveStatus = toSignal(
+    this.attendanceChanges.pipe(
+      debounceTime(AUTOSAVE_DELAY_MS),
+      concatMap((presentCubIds) =>
+        this.attendanceApi
+          .saveAttendance(this.meetingDate, { presentMemberIds: [...presentCubIds] })
+          .pipe(
+            map((): SaveStatus => 'saved'),
+            startWith<SaveStatus>('saving'),
+          ),
+      ),
+    ),
+    { initialValue: 'idle' },
+  );
 
   /** Each cub with its status, in the order of the API. */
   protected readonly cubs = computed(() =>
@@ -66,5 +113,6 @@ export class AttendanceSheet {
 
       return updatedCubIds;
     });
+    this.attendanceChanges.next(this.presentCubIds());
   }
 }

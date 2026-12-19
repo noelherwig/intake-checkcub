@@ -42,7 +42,7 @@ src/
 │   │   ├── attendance/        Attendance page (heading, AttendanceSheet)
 │   │   └── not-found/         page for the wildcard route (NotFound)
 │   └── features/
-│       └── attendance/        domain code of one area (AttendanceSheet, MemberApi, member types)
+│       └── attendance/        domain code of one area (AttendanceSheet, MemberApi, AttendanceApi)
 └── testing/                   test setup and test helpers
 mock-api/                      MSW stand-in for the backend, and the build entry point (ADR-0007)
 libs/ui/                       generated Spartan helm components (@spartan-ng/helm/<name>)

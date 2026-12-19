@@ -119,9 +119,14 @@ function createCubs(cubCount: number): Member[] {
   });
 }
 
+// The cubs start without saved attendance. The autosave scenarios in @autosave test the save.
 function useCubs(network: NetworkFixture, cubCount: number) {
   const cubs = createCubs(cubCount);
-  network.use(http.get('*/api/members', () => HttpResponse.json(cubs)));
+  network.use(
+    http.get('*/api/members', () => HttpResponse.json(cubs)),
+    http.get('*/api/attendance/:date', () => HttpResponse.json({ presentMemberIds: [] })),
+    http.put('*/api/attendance/:date', () => new HttpResponse(null, { status: 204 })),
+  );
 }
 
 // Noon keeps the date the same in each time zone of the test runner.

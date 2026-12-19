@@ -4,16 +4,32 @@
   }}</time>
 </p>
 
-@if (members.isLoading()) {
+@if (isLoading()) {
   <hlm-spinner aria-label="Loading the cubs" class="text-2xl" />
 } @else if (members.error()) {
   <hlm-alert variant="destructive">
     <h2 hlmAlertTitle>The cubs did not load. Try again later.</h2>
   </hlm-alert>
+} @else if (savedAttendance.error()) {
+  <hlm-alert variant="destructive">
+    <h2 hlmAlertTitle>The attendance did not load. Try again later.</h2>
+  </hlm-alert>
 } @else {
-  <p aria-live="polite" class="font-medium">
-    {{ presentCubCount() }} of {{ cubs().length }} present
-  </p>
+  <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+    <p aria-live="polite" class="font-medium">
+      {{ presentCubCount() }} of {{ cubs().length }} present
+    </p>
+    <p role="status" class="text-sm text-muted-foreground">
+      @switch (saveStatus()) {
+        @case ('saving') {
+          Saving…
+        }
+        @case ('saved') {
+          Saved
+        }
+      }
+    </p>
+  </div>
 
   <ul class="flex max-w-md flex-col gap-2">
     @for (cub of cubs(); track cub.id) {

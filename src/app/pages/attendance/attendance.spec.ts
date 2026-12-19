@@ -1,4 +1,5 @@
 import { NOW } from '@core/clock/clock-tokens';
+import { AttendanceApi } from '@features/attendance/attendance-api';
 import { MemberApi } from '@features/attendance/member-api';
 import { render, screen } from '@testing-library/angular';
 import { NEVER } from 'rxjs';
@@ -22,9 +23,14 @@ describe('Attendance', () => {
 
 async function renderAttendance() {
   const fakeMemberApi: Pick<MemberApi, 'getMembers'> = { getMembers: () => NEVER };
+  const fakeAttendanceApi: Pick<AttendanceApi, 'getAttendance' | 'saveAttendance'> = {
+    getAttendance: () => NEVER,
+    saveAttendance: () => NEVER,
+  };
   return render(Attendance, {
     providers: [
       { provide: MemberApi, useValue: fakeMemberApi },
+      { provide: AttendanceApi, useValue: fakeAttendanceApi },
       { provide: NOW, useValue: () => TUESDAY_15_DECEMBER_2026 },
     ],
   });
