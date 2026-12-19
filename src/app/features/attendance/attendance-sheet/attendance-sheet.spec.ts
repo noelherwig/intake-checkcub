@@ -94,7 +94,7 @@ describe('AttendanceSheet', () => {
 
   it('should show an error message when the saved attendance does not load', async () => {
     await renderAttendanceSheet(of(MEMBERS), {
-      savedAttendance$: throwError(() => new Error('Server error')),
+      savedAttendance: throwError(() => new Error('Server error')),
     });
 
     expect(screen.getByRole('alert')).toHaveTextContent('The attendance did not load.');
@@ -102,7 +102,7 @@ describe('AttendanceSheet', () => {
   });
 
   it('should show a loading status while the saved attendance loads', async () => {
-    await renderAttendanceSheet(of(MEMBERS), { savedAttendance$: NEVER });
+    await renderAttendanceSheet(of(MEMBERS), { savedAttendance: NEVER });
 
     expect(screen.getByRole('status', { name: 'Loading the members' })).toBeInTheDocument();
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
@@ -110,7 +110,7 @@ describe('AttendanceSheet', () => {
 
   it('should show the saved present members as present', async () => {
     await renderAttendanceSheet(of(MEMBERS), {
-      savedAttendance$: of({ presentMemberIds: ['member-b'] }),
+      savedAttendance: of({ presentMemberIds: ['member-b'] }),
     });
 
     expect(screen.getByRole('button', { name: 'Ada Example', pressed: false })).toBeInTheDocument();
@@ -142,7 +142,7 @@ describe('AttendanceSheet', () => {
     it('should save the full attendance after the pause', async () => {
       const user = setUpUserWithFakeTimers();
       const { fixture, saveAttendanceSpy } = await renderAttendanceSheet(of(MEMBERS), {
-        savedAttendance$: of({ presentMemberIds: ['member-b'] }),
+        savedAttendance: of({ presentMemberIds: ['member-b'] }),
       });
 
       await user.click(screen.getByRole('button', { name: 'Ada Example' }));
@@ -169,7 +169,7 @@ describe('AttendanceSheet', () => {
 
     it('should show that the app saves the attendance while the save runs', async () => {
       const user = setUpUserWithFakeTimers();
-      const { fixture } = await renderAttendanceSheet(of(MEMBERS), { saveResult$: NEVER });
+      const { fixture } = await renderAttendanceSheet(of(MEMBERS), { saveResult: NEVER });
 
       await user.click(screen.getByRole('button', { name: 'Ada Example' }));
       await waitForAutosave(fixture);
@@ -179,13 +179,13 @@ describe('AttendanceSheet', () => {
 
     it('should show that the attendance is saved after the save', async () => {
       const user = setUpUserWithFakeTimers();
-      const saveResult$ = new Subject<null>();
-      const { fixture } = await renderAttendanceSheet(of(MEMBERS), { saveResult$ });
+      const saveResult = new Subject<null>();
+      const { fixture } = await renderAttendanceSheet(of(MEMBERS), { saveResult });
       await user.click(screen.getByRole('button', { name: 'Ada Example' }));
       await waitForAutosave(fixture);
 
-      saveResult$.next(null);
-      saveResult$.complete();
+      saveResult.next(null);
+      saveResult.complete();
       fixture.detectChanges();
 
       expect(screen.getByText('Saved')).toBeInTheDocument();
@@ -201,7 +201,7 @@ describe('AttendanceSheet', () => {
     it('should show that the save failed when the API returns an error', async () => {
       const user = setUpUserWithFakeTimers();
       const { fixture } = await renderAttendanceSheet(of(MEMBERS), {
-        saveResult$: FAILED_SAVE_RESULT,
+        saveResult: FAILED_SAVE_RESULT,
       });
 
       await user.click(screen.getByRole('button', { name: 'Ada Example' }));
@@ -223,7 +223,7 @@ describe('AttendanceSheet', () => {
     it('should show a try again button after a failed save', async () => {
       const user = setUpUserWithFakeTimers();
       const { fixture } = await renderAttendanceSheet(of(MEMBERS), {
-        saveResult$: FAILED_SAVE_RESULT,
+        saveResult: FAILED_SAVE_RESULT,
       });
 
       await user.click(screen.getByRole('button', { name: 'Ada Example' }));
@@ -235,7 +235,7 @@ describe('AttendanceSheet', () => {
     it('should save the full attendance again without the pause after try again', async () => {
       const user = setUpUserWithFakeTimers();
       const { fixture, saveAttendanceSpy } = await renderAttendanceSheet(of(MEMBERS), {
-        saveResult$: FAILED_SAVE_RESULT,
+        saveResult: FAILED_SAVE_RESULT,
       });
       await user.click(screen.getByRole('button', { name: 'Ada Example' }));
       await waitForAutosave(fixture);
@@ -252,7 +252,7 @@ describe('AttendanceSheet', () => {
     it('should show that the attendance is saved after a successful retry', async () => {
       const user = setUpUserWithFakeTimers();
       const { fixture, saveAttendanceSpy } = await renderAttendanceSheet(of(MEMBERS), {
-        saveResult$: FAILED_SAVE_RESULT,
+        saveResult: FAILED_SAVE_RESULT,
       });
       await user.click(screen.getByRole('button', { name: 'Ada Example' }));
       await waitForAutosave(fixture);
@@ -268,7 +268,7 @@ describe('AttendanceSheet', () => {
     it('should save the full attendance after a new tap that follows a failed save', async () => {
       const user = setUpUserWithFakeTimers();
       const { fixture, saveAttendanceSpy } = await renderAttendanceSheet(of(MEMBERS), {
-        saveResult$: FAILED_SAVE_RESULT,
+        saveResult: FAILED_SAVE_RESULT,
       });
       await user.click(screen.getByRole('button', { name: 'Ada Example' }));
       await waitForAutosave(fixture);
@@ -286,16 +286,16 @@ describe('AttendanceSheet', () => {
 });
 
 async function renderAttendanceSheet(
-  members$: Observable<Member[]>,
+  members: Observable<Member[]>,
   {
-    savedAttendance$ = of(NO_SAVED_ATTENDANCE),
-    saveResult$ = of(null),
-  }: { savedAttendance$?: Observable<Attendance>; saveResult$?: Observable<null> } = {},
+    savedAttendance = of(NO_SAVED_ATTENDANCE),
+    saveResult = of(null),
+  }: { savedAttendance?: Observable<Attendance>; saveResult?: Observable<null> } = {},
 ) {
-  const fakeMemberApi: Pick<MemberApi, 'getMembers'> = { getMembers: () => members$ };
-  const saveAttendanceSpy = vi.fn<AttendanceApi['saveAttendance']>(() => saveResult$);
+  const fakeMemberApi: Pick<MemberApi, 'getMembers'> = { getMembers: () => members };
+  const saveAttendanceSpy = vi.fn<AttendanceApi['saveAttendance']>(() => saveResult);
   const fakeAttendanceApi: Pick<AttendanceApi, 'getAttendance' | 'saveAttendance'> = {
-    getAttendance: () => savedAttendance$,
+    getAttendance: () => savedAttendance,
     saveAttendance: saveAttendanceSpy,
   };
   const renderResult = await render(AttendanceSheet, {

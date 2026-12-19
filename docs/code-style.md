@@ -176,13 +176,15 @@ Each name tells what it contains and names its subject: `isDeliveryLate`, not `r
 - A name tells the result, not the event: `saveDraft`, not `onSaveClick` or `handleSave`. The only
   exception is the Angular method `handleError`.
 - Do not use generic names such as `result`, `data`, `value`, `item`, `temp` or one letter.
+- Do not add a `$` suffix to a name, also not to an observable: `members`, not `members$`. The
+  name tells what the code gives, not its type.
 - A page has the name of what the user sees or does, with no suffix: `attendance`, not
   `attendance-page`.
 - A routes file has a hyphen, not a dot: `attendance-dashboard-routes.ts`. Only the CLI files
   `app.routes.ts` and `app.config.ts` keep the dot.
 
-ESLint (`@typescript-eslint/naming-convention`) checks the boolean prefixes, the event names and
-the generic names. Review checks the other rules.
+ESLint (`@typescript-eslint/naming-convention`) checks the boolean prefixes, the event names, the
+generic names and the `$` suffix. Review checks the other rules.
 
 ## Empty line after blocks
 
