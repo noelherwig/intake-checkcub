@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/noelherwig/intake-checkcub/compare/v0.4.0...v0.5.0) (2026-12-19)
+
+
+### Features
+
+* show a failed save and let the leader try again ([#33](https://github.com/noelherwig/intake-checkcub/issues/33)) ([ca3b67d](https://github.com/noelherwig/intake-checkcub/commit/ca3b67d3aa248d89b2ab1453f75efe8477e708ac))
+
 ## [0.4.0](https://github.com/noelherwig/intake-checkcub/compare/v0.3.0...v0.4.0) (2026-12-19)
 
 
