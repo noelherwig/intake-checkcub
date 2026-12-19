@@ -1,8 +1,8 @@
 // Local ESLint rule: a template reads signals, but it does not compute values.
-// - A call outside an event binding has no arguments: `cubs()` and `members.isLoading()` pass,
-//   `presentCubIds().has(cub.id)` and `format(date)` fail.
-// - A call is not made on the result of a call: `presentCubIds().values()` fails.
-// - An event binding can call a method with arguments: `(click)="togglePresence(cub.id)"`.
+// - A call outside an event binding has no arguments: `members()` and `memberList.isLoading()` pass,
+//   `presentMemberIds().has(member.id)` and `format(date)` fail.
+// - A call is not made on the result of a call: `presentMemberIds().values()` fails.
+// - An event binding can call a method with arguments: `(click)="togglePresence(member.id)"`.
 // Review checks the logic that the rule cannot find, for example a comparison. See
 // docs/code-style.md.
 
@@ -23,7 +23,7 @@ function isInEventBinding(node) {
 }
 
 /**
- * Tells if a template node is a call, for example `cubs()` or `user?.name()`.
+ * Tells if a template node is a call, for example `members()` or `user?.name()`.
  *
  * @param {any} node The template node.
  * @returns {boolean} True when the node is a call.
