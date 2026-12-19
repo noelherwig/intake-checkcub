@@ -4,7 +4,9 @@ Angular and Spartan NG single-page app on GitHub Pages. The files below contain 
 rules. Claude Code loads them with this file.
 
 - Project overview, setup and commands: @README.md
-- Code, test and writing rules: @CONTRIBUTING.md
+- Workflow and writing rules: @CONTRIBUTING.md
+- Code rules: @docs/code-style.md
+- Test rules: @docs/testing.md
 - Structure, layers and tooling: @docs/architecture.md
 - E2E rules: `e2e/CLAUDE.md`. Claude Code loads it when you work in `e2e/`.
 

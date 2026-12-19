@@ -1,8 +1,9 @@
 # Architecture
 
 This page describes the structure of the app and the tools around it. It shows the current state.
-The code and test rules are in [CONTRIBUTING.md](../CONTRIBUTING.md). The decisions of the project
-are in the [ADRs](./adr/README.md).
+The workflow is in [CONTRIBUTING.md](../CONTRIBUTING.md). The code rules are in
+[code-style.md](./code-style.md). The test rules are in [testing.md](./testing.md). The decisions
+of the project are in the [ADRs](./adr/README.md).
 
 ## Technology
 
@@ -146,7 +147,8 @@ The project has three test layers.
 | Integration | `*.integration.spec.ts`    | next to the feature or root files | Vitest, real Chromium | `pnpm test:integration` |
 | E2E         | `*.feature` + `*.steps.ts` | `e2e/features/@<area>/`           | Playwright BDD        | `pnpm e2e`              |
 
-Each test defines its own API data. No test uses `mock-api/`.
+Each test defines its own API data. No test uses `mock-api/`. The test rules are in
+[testing.md](./testing.md).
 
 | Layer       | API responses                                                                       |
 | ----------- | ----------------------------------------------------------------------------------- |
@@ -190,7 +192,7 @@ Render the app with the real providers from `appConfig`. An example is `renderAp
 - `scripts/coverage-merge.mjs` merges the two layers into one report.
 - The script fails when the coverage is below 100%.
 - The script also fails when a file in `src/app` is not loaded by a test.
-- The coverage rule is in [CONTRIBUTING.md](../CONTRIBUTING.md#coverage).
+- The coverage rule is in [testing.md](./testing.md#coverage).
 
 ## Git hooks
 

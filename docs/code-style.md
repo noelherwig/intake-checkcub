@@ -1,0 +1,160 @@
+# Code style
+
+This file contains the rules for the code in `src/`. The process rules are in
+[CONTRIBUTING.md](../CONTRIBUTING.md). The test rules are in [testing.md](testing.md).
+
+## Contents
+
+- [Files in `src/app`](#files-in-srcapp)
+- [Components](#components)
+- [Angular](#angular)
+- [Spartan and styling](#spartan-and-styling)
+- [Names](#names)
+- [Empty line after blocks](#empty-line-after-blocks)
+- [JSDoc](#jsdoc)
+- [Prohibited code](#prohibited-code)
+
+## Files in `src/app`
+
+| Code                                | Location                                       |
+| ----------------------------------- | ---------------------------------------------- |
+| A function that other files use     | Its own file: `is-late.ts` exports `isLate`    |
+| A function that only one file uses  | Private in that file                           |
+| A type that belongs to one function | The file of that function                      |
+| A type that several files share     | A type file: `theme-preference.ts`             |
+| A shared constant                   | `<noun>.ts`                                    |
+| A component                         | Its own folder: `shell/shell.ts`               |
+| A service or a directive            | Its own file. It is not a plain function file. |
+
+- A plain function file exports one function. The function name is the file name in camelCase.
+- Each function file has its own spec file.
+- A type file has the name of its type: `theme-preference.ts` exports `ThemePreference`.
+- A type file with related types has the name of their common topic: `member.ts`.
+- A type file exports only types. Do not use a type suffix such as `.types.ts`.
+- Do not write barrel files (`index.ts`, `export … from`).
+
+The local ESLint rule `local/one-function-per-file` checks the function files, the spec files and
+the barrel files. The coverage check finds a type file from its content, not from its name. Review
+checks the names of the type files, and if a function or a type is shared.
+
+## Components
+
+Each component has its own folder with the same name. The folder contains the class, a separate
+template file and a unit spec file:
+
+```
+core/shell/
+├── shell.ts
+├── shell.html
+└── shell.spec.ts
+```
+
+- Do not write inline templates. This rule differs from the Angular best-practices guide on
+  purpose. All components then have the same layout.
+- The unit spec tests the component alone, with fake services. It tests what the component shows
+  and what it calculates from its state.
+- An optional `<name>.integration.spec.ts` tests behaviour that needs the real services or a real
+  browser, for example a Spartan overlay.
+- Do not test the same behaviour in both specs.
+- A component contains only small presentational logic. Put rules and calculations in plain
+  functions. Review checks this.
+
+ESLint checks the folder, the template file and the spec file (`local/component-folder`,
+`component-max-inline-declarations`).
+
+## Angular
+
+- Use standalone components.
+- Use signals: `signal`, `computed`, `input()` and `output()`.
+- Use `inject()` for dependencies.
+- Do not set `changeDetection`. `OnPush` is the default. The app is zoneless.
+- Use the built-in control flow: `@if`, `@for` and `@switch`.
+- Use self-closing tags.
+- Name files with the Angular style guide: `home.ts`, not `home.component.ts`.
+- Name a service after its task, without a type suffix: `theme-settings.ts` exports
+  `ThemeSettings`. Do not write `theme.service.ts` or `ThemeService`.
+- Mark a service with `@Service()`. Do not use `@Injectable({ providedIn: 'root' })`.
+- Do not use `window`, `document`, `localStorage` or `matchMedia` directly in components or
+  services. Inject them through `DOCUMENT` or an `InjectionToken`. An example is
+  `core/theme/theme-tokens.ts`.
+- Write all text in English, directly in the templates.
+
+## Spartan and styling
+
+- Before you write UI, search the Spartan MCP server and `.claude/skills/spartan`.
+- Use a Spartan component when one exists. Write your own markup only when no component exists.
+- Add a Spartan component with `pnpm ng g @spartan-ng/cli:ui <name>`. Do not copy code from the
+  Spartan documentation.
+- Import a helm component as `@spartan-ng/helm/<name>`.
+- Use semantic tokens such as `bg-background` and `text-muted-foreground`.
+- Do not use raw colors. Do not write `dark:` overrides.
+- Change the theme variables in `src/styles.css`.
+- The Spartan CLI generates the code in `libs/ui`. Change it only on purpose, and keep the Spartan
+  conventions there.
+- The review does not check any code in `libs/ui`, also not a change in it (ADR-0009).
+
+## Names
+
+Each name tells what it contains and names its subject: `isDeliveryLate`, not `result`, `late` or
+`isValid`.
+
+- A function name starts with a verb: `createThemeSettings`.
+- A function that converts a value starts with `to`: `toCamelCase`.
+- Angular function types (interceptors, guards and resolvers) use the Angular name pattern:
+  `errorInterceptor`, `authGuard`.
+- A boolean name starts with `is`, `has`, `should` or `can`.
+- A name tells the result, not the event: `saveDraft`, not `onSaveClick` or `handleSave`. The only
+  exception is the Angular method `handleError`.
+- Do not use generic names such as `result`, `data`, `value`, `item`, `temp` or one letter.
+
+ESLint (`@typescript-eslint/naming-convention`) checks the boolean prefixes, the event names and
+the generic names. Review checks the other rules.
+
+## Empty line after blocks
+
+Put an empty line after each block statement when a different statement follows:
+
+```ts
+if (!isThemePreference(storedPreference)) {
+  return 'system';
+}
+
+return storedPreference;
+```
+
+ESLint (`@stylistic/padding-line-between-statements`) checks and fixes this.
+
+## JSDoc
+
+Write a JSDoc comment for these items:
+
+- each exported function, class, type and interface
+- each public method of an exported class
+- each shared test helper in `src/testing` and `e2e/fixtures.ts`
+
+These items do not need JSDoc: private helpers, private and protected methods, constructors, spec
+files (`*.spec.ts`) and the code in `libs/ui`.
+
+- Start with a summary sentence.
+- Add `@param` and `@returns` with a description. Do not put types in the tags.
+- Put one empty line between the summary and the tags.
+
+```ts
+/**
+ * Sets the theme preference. The service then applies and stores it.
+ *
+ * @param preference The theme that the user chooses.
+ */
+setPreference(preference: ThemePreference): void {
+```
+
+ESLint (`eslint-plugin-jsdoc`) checks this. The fixer of ESLint does not add empty comments.
+
+## Prohibited code
+
+- Do not use `any`.
+- Do not use non-null assertions in app code.
+- Do not write `#` private members. Use the TypeScript `private` keyword. ESLint checks this.
+- Do not write inline `eslint-disable` comments.
+- Do not write coverage-ignore comments. A lint rule blocks them.
+- Do not hardcode the base href or the repository name. CI calculates the Pages paths.
