@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { NOW } from '@core/clock/clock-tokens';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
@@ -31,16 +31,27 @@ export class Attendance {
   });
 
   /** The ids of the cubs that are present. All cubs are absent at the start. */
-  protected readonly presentCubIds = signal<ReadonlySet<string>>(new Set());
+  private readonly presentCubIds = signal<ReadonlySet<string>>(new Set());
 
-  protected setPresence(cubId: string, isPresent: boolean): void {
+  /** Each cub with its status, in the order of the API. */
+  protected readonly cubs = computed(() =>
+    this.members.value().map((member) => ({
+      ...member,
+      isPresent: this.presentCubIds().has(member.id),
+    })),
+  );
+
+  /** The number of cubs that are present. */
+  protected readonly presentCubCount = computed(() => this.presentCubIds().size);
+
+  protected togglePresence(cubId: string): void {
     this.presentCubIds.update((presentCubIds) => {
       const updatedCubIds = new Set(presentCubIds);
 
-      if (isPresent) {
-        updatedCubIds.add(cubId);
-      } else {
+      if (updatedCubIds.has(cubId)) {
         updatedCubIds.delete(cubId);
+      } else {
+        updatedCubIds.add(cubId);
       }
 
       return updatedCubIds;

@@ -16,24 +16,22 @@
     </hlm-alert>
   } @else {
     <p aria-live="polite" class="font-medium">
-      {{ presentCubIds().size }} of {{ members.value().length }} present
+      {{ presentCubCount() }} of {{ cubs().length }} present
     </p>
 
     <ul class="flex max-w-md flex-col gap-2">
-      @for (member of members.value(); track member.id) {
+      @for (cub of cubs(); track cub.id) {
         <li>
           <button
             hlmToggle
             variant="outline"
             size="lg"
             class="w-full justify-between px-4"
-            [state]="presentCubIds().has(member.id) ? 'on' : 'off'"
-            (stateChange)="setPresence(member.id, $event === 'on')"
+            [state]="cub.isPresent ? 'on' : 'off'"
+            (stateChange)="togglePresence(cub.id)"
           >
-            {{ member.name }}
-            <span aria-hidden="true">{{
-              presentCubIds().has(member.id) ? 'Present' : 'Absent'
-            }}</span>
+            {{ cub.name }}
+            <span aria-hidden="true">{{ cub.isPresent ? 'Present' : 'Absent' }}</span>
           </button>
         </li>
       }
