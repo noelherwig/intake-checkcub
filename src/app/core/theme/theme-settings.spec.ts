@@ -10,7 +10,7 @@ describe('ThemeSettings', () => {
     document.documentElement.style.colorScheme = '';
   });
 
-  describe('stored preference', () => {
+  describe('Stored preference', () => {
     it('should default to the system preference when nothing is stored', () => {
       provideFakes({ stored: null });
 
@@ -49,7 +49,7 @@ describe('ThemeSettings', () => {
     });
   });
 
-  describe('unavailable storage', () => {
+  describe('Unavailable storage', () => {
     it('should fall back to "system" when storage cannot be read', () => {
       provideFakes({ fakeStorage: createBlockedStorage() });
 
@@ -69,7 +69,7 @@ describe('ThemeSettings', () => {
     });
   });
 
-  describe('operating system color scheme', () => {
+  describe('Operating system color scheme', () => {
     it('should resolve to light while the operating system prefers light', () => {
       provideFakes({ isSystemDark: false });
 
