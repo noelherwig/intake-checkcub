@@ -12,3 +12,10 @@ Feature: Member list
     When the leader opens the app
     Then the leader sees an error message
     And the page has no accessibility violations
+
+  @smoke
+  Scenario: A leader sees the cubs from the mock API of the build
+    Given the app uses the mock API of the build
+    When the leader opens the app
+    Then the leader sees a list of cubs
+    And the page has no accessibility violations
