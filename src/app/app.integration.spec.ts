@@ -4,6 +4,8 @@ import { http, HttpResponse } from 'msw';
 import { App } from './app';
 import { appConfig } from './app.config';
 
+const NO_SAVED_ATTENDANCE = { presentMemberIds: [] };
+
 // Integration tests: the real app with its real providers and router. The tests run in a real
 // browser (Vitest browser mode). Each test sets its own API handlers.
 
@@ -16,6 +18,7 @@ describe('App routes', () => {
           { id: 'cub-b', name: 'Ben Example' },
         ]),
       ),
+      http.get('*/api/attendance/:date', () => HttpResponse.json(NO_SAVED_ATTENDANCE)),
     );
 
     await renderApp('/');
@@ -28,6 +31,7 @@ describe('App routes', () => {
   it('should load the cubs again when the user comes back to the attendance page after an error', async () => {
     apiWorker.use(
       http.get('*/api/members', () => HttpResponse.json([{ id: 'cub-a', name: 'Ada Example' }])),
+      http.get('*/api/attendance/:date', () => HttpResponse.json(NO_SAVED_ATTENDANCE)),
     );
     apiWorker.use(
       http.get('*/api/members', () => new HttpResponse(null, { status: 500 }), { once: true }),
