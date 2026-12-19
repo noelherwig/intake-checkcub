@@ -36,6 +36,35 @@ This file contains the rules for the code in `src/`. The process rules are in
   `WEEKDAY` and `Weekday`.
 - Do not write barrel files (`index.ts`, `export … from`).
 
+### Placement of components
+
+Put a component as close as possible to the code that uses it. See
+[ADR-0010](adr/0010-add-a-pages-layer-above-the-features.md).
+
+| Component                                      | Location                                    |
+| ---------------------------------------------- | ------------------------------------------- |
+| A page: a component that a route loads         | `pages/<page>/`                             |
+| A tab or a sub-page of a page                  | A subfolder in the folder of that page      |
+| A component with domain state or domain logic  | `features/<name>/<component>/`              |
+| A child component that only one component uses | A subfolder in the folder of that component |
+| A component that several features use          | `shared/` or `core/`                        |
+
+- A page is thin. It sets the layout and the heading, and it shows feature components.
+- A page has no domain state and no domain logic. Put that in a feature component.
+- When a second user needs a component, move the component up to the nearest common folder.
+- Do not make type folders such as `components/`, `services/` or `models/`.
+- The tree has no fixed depth limit. Review decides when a tree is too deep.
+
+```
+pages/attendance/
+└── attendance.ts|html|spec.ts          heading and <app-attendance-sheet />
+features/attendance/
+├── attendance-sheet/                   the state and the logic of the sheet
+│   └── attendance-sheet.ts|html|spec.ts
+├── member-api.ts
+└── get-latest-meeting-date.ts
+```
+
 The local ESLint rule `local/one-function-per-file` checks the function files, the spec files and
 the barrel files. The coverage check finds a type file from its content, not from its name. Review
 checks the names of the type files, and if a function or a type is shared.
@@ -43,7 +72,8 @@ checks the names of the type files, and if a function or a type is shared.
 ## Components
 
 Each component has its own folder with the same name. The folder contains the class, a separate
-template file and a unit spec file:
+template file and a unit spec file. It can also contain the folders of its child components.
+It contains no other files:
 
 ```
 core/shell/
@@ -139,6 +169,10 @@ Each name tells what it contains and names its subject: `isDeliveryLate`, not `r
 - A name tells the result, not the event: `saveDraft`, not `onSaveClick` or `handleSave`. The only
   exception is the Angular method `handleError`.
 - Do not use generic names such as `result`, `data`, `value`, `item`, `temp` or one letter.
+- A page has the name of what the user sees or does, with no suffix: `attendance`, not
+  `attendance-page`.
+- A routes file has a hyphen, not a dot: `attendance-dashboard-routes.ts`. Only the CLI files
+  `app.routes.ts` and `app.config.ts` keep the dot.
 
 ESLint (`@typescript-eslint/naming-convention`) checks the boolean prefixes, the event names and
 the generic names. Review checks the other rules.

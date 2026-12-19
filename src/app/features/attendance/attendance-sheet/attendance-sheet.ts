@@ -7,9 +7,9 @@ import { NOW } from '@core/clock/clock-tokens';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmToggleImports } from '@spartan-ng/helm/toggle';
-import { getLatestMeetingDate } from './get-latest-meeting-date';
-import { MemberApi } from './member-api';
-import { WEEKDAY } from './weekday';
+import { getLatestMeetingDate } from '../get-latest-meeting-date';
+import { MemberApi } from '../member-api';
+import { WEEKDAY } from '../weekday';
 
 /**
  * The weekday of the group meeting: Friday (ADR-0001). Change only this value when the group
@@ -18,19 +18,20 @@ import { WEEKDAY } from './weekday';
 const MEETING_WEEKDAY = WEEKDAY.friday;
 
 /**
- * The attendance page. A leader marks each cub as present or absent for the latest meeting. The
- * page keeps the status in its state. It does not save the status yet.
+ * The attendance sheet of the latest meeting. A leader marks each cub as present or absent. The
+ * sheet keeps the status in its state. It does not save the status yet.
  */
 @Component({
-  selector: 'app-attendance',
+  selector: 'app-attendance-sheet',
   imports: [DatePipe, NgIcon, HlmAlertImports, HlmSpinnerImports, HlmToggleImports],
   providers: [provideIcons({ lucideCheck })],
-  templateUrl: './attendance.html',
+  templateUrl: './attendance-sheet.html',
+  host: { class: 'flex flex-col gap-6' },
 })
-export class Attendance {
+export class AttendanceSheet {
   private readonly memberApi = inject(MemberApi);
 
-  /** The date of the latest meeting. The page shows and changes the attendance of this date. */
+  /** The date of the latest meeting. The sheet shows and changes the attendance of this date. */
   protected readonly meetingDate = getLatestMeetingDate(inject(NOW)(), MEETING_WEEKDAY);
 
   /** The cubs, with the loading and error state. Each visit to the page loads them again. */

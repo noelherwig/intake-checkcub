@@ -111,6 +111,8 @@ module.exports = defineConfig([
       'import/resolver': { typescript: { project: './tsconfig.json' } },
       'boundaries/elements': [
         { type: 'core', pattern: 'src/app/core' },
+        // One element for each page: the route targets (ADR-0010).
+        { type: 'page', pattern: 'src/app/pages/*' },
         { type: 'feature', pattern: 'src/app/features/*' },
         { type: 'shared', pattern: 'src/app/shared' },
         { type: 'testing', pattern: 'src/testing' },
@@ -134,7 +136,7 @@ module.exports = defineConfig([
           policies: [
             {
               from: { file: { categories: 'root' } },
-              allow: { to: { element: { types: ['core', 'feature', 'shared', 'ui'] } } },
+              allow: { to: { element: { types: ['page', 'core', 'feature', 'shared', 'ui'] } } },
             },
             {
               from: { file: { categories: ['root', 'entry'] } },
@@ -143,6 +145,11 @@ module.exports = defineConfig([
             {
               from: { element: { type: 'core' } },
               allow: { to: { element: { types: ['core', 'shared', 'ui'] } } },
+            },
+            {
+              // A page does not import a different page.
+              from: { element: { type: 'page' } },
+              allow: { to: { element: { types: ['feature', 'core', 'shared', 'ui'] } } },
             },
             {
               from: { element: { type: 'feature' } },

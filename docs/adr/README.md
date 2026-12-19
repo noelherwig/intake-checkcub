@@ -28,5 +28,6 @@ This folder holds the architecture decisions of the project. Each decision is on
 - [ADR-0007](./0007-keep-the-mock-api-outside-src-and-let-each-test-own-its-data.md): Keep the mock API outside src and let each test own its data
 - [ADR-0008](./0008-control-the-api-in-e2e-tests-with-msw-playwright.md): Control the API in e2e tests with msw-playwright
 - [ADR-0009](./0009-accept-the-generated-spartan-components-without-a-review.md): Accept the generated Spartan components without a review
+- [ADR-0010](./0010-add-a-pages-layer-above-the-features.md): Add a pages layer above the features
 
 <!-- adr-index:end -->
