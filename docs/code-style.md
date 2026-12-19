@@ -59,9 +59,13 @@ core/shell/
 - An optional `<name>.integration.spec.ts` tests behaviour that needs the real services or a real
   browser, for example a Spartan overlay.
 - Do not test the same behaviour in both specs.
-- A component contains only small presentational logic. Put rules and calculations in plain
-  functions. This rule also applies when only the component uses the function. Review checks
-  this.
+- A component contains only small presentational logic. A `computed` signal can map, count or
+  look up its state.
+- Put logic in a plain function when it needs its own test cases. Examples are a business rule
+  and a date calculation. This rule also applies when only the component uses the function.
+- A method that only updates the state of the component can stay in the component. The unit
+  spec of the component tests each case.
+- Review checks these rules.
 
 ESLint checks the folder, the template file and the spec file (`local/component-folder`,
 `component-max-inline-declarations`).
@@ -116,8 +120,6 @@ for example a comparison.
 - Use semantic tokens such as `bg-background` and `text-muted-foreground`.
 - Do not use raw colors. Do not write `dark:` overrides.
 - Change the theme variables in `src/styles.css`.
-- Use the token `success` for a positive status, for example `text-success`. Spartan has no
-  token for it, so `src/styles.css` adds it.
 - The Spartan CLI generates the code in `libs/ui`. Change it only on purpose, and keep the Spartan
   conventions there.
 - The review does not check any code in `libs/ui`, also not a change in it (ADR-0009).
