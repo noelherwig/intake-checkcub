@@ -10,7 +10,6 @@ import { HlmToggleImports } from '@spartan-ng/helm/toggle';
 import { concatMap, debounceTime, map, startWith, Subject } from 'rxjs';
 import { AttendanceApi } from '../attendance-api';
 import { type Attendance } from '../attendance';
-import { AUTOSAVE_DELAY_MS } from '../autosave-delay';
 import { getLatestMeetingDate } from '../get-latest-meeting-date';
 import { MemberApi } from '../member-api';
 import { WEEKDAY } from '../weekday';
@@ -20,6 +19,12 @@ import { WEEKDAY } from '../weekday';
  * meets on a different day.
  */
 const MEETING_WEEKDAY = WEEKDAY.friday;
+
+/**
+ * The pause without taps, in milliseconds, before the sheet saves the attendance (ADR-0003). A
+ * test with a real roll call decides the final value. Change only this value.
+ */
+const AUTOSAVE_DELAY_MS = 1500;
 
 /** The attendance of a meeting that has no saved attendance yet. */
 const NO_SAVED_ATTENDANCE: Attendance = { presentMemberIds: [] };

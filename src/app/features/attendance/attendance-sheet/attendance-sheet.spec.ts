@@ -5,7 +5,6 @@ import { NEVER, type Observable, of, Subject, throwError } from 'rxjs';
 import { AttendanceSheet } from './attendance-sheet';
 import { AttendanceApi } from '../attendance-api';
 import { type Attendance } from '../attendance';
-import { AUTOSAVE_DELAY_MS } from '../autosave-delay';
 import { MemberApi } from '../member-api';
 import { type Member } from '../member';
 
@@ -129,12 +128,11 @@ describe('AttendanceSheet', () => {
       expect(screen.queryByText('Saving…')).not.toBeInTheDocument();
     });
 
-    it('should not save the attendance before the pause ends', async () => {
+    it('should not save the attendance directly after a tap', async () => {
       const user = setUpUserWithFakeTimers();
       const { saveAttendanceSpy } = await renderAttendanceSheet(of(CUBS));
 
       await user.click(screen.getByRole('button', { name: 'Ada Example' }));
-      await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS - 1);
 
       expect(saveAttendanceSpy).not.toHaveBeenCalled();
     });
@@ -223,6 +221,6 @@ function setUpUserWithFakeTimers() {
 }
 
 async function waitForAutosave(fixture: { detectChanges: () => void }) {
-  await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
+  await vi.runOnlyPendingTimersAsync();
   fixture.detectChanges();
 }
