@@ -61,11 +61,11 @@ core/shell/
 - Do not test the same behaviour in both specs.
 - A component contains only small presentational logic. A `computed` signal can map, count or
   look up its state.
-- Put logic in a plain function when it needs its own test cases. Examples are a business rule,
-  a date calculation.
+- Put logic in a plain function when it needs its own test cases. Examples are a business rule
+  and a date calculation. This rule also applies when only the component uses the function.
 - A method that only updates the state of the component can stay in the component. The unit
   spec of the component tests each case.
-- This rule also applies when only the component uses the function. Review checks this.
+- Review checks these rules.
 
 ESLint checks the folder, the template file and the spec file (`local/component-folder`,
 `component-max-inline-declarations`).
