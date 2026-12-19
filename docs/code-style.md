@@ -120,8 +120,6 @@ for example a comparison.
 - Use semantic tokens such as `bg-background` and `text-muted-foreground`.
 - Do not use raw colors. Do not write `dark:` overrides.
 - Change the theme variables in `src/styles.css`.
-- Use the token `success` for a positive status, for example `text-success`. Spartan has no
-  token for it, so `src/styles.css` adds it.
 - The Spartan CLI generates the code in `libs/ui`. Change it only on purpose, and keep the Spartan
   conventions there.
 - The review does not check any code in `libs/ui`, also not a change in it (ADR-0009).
