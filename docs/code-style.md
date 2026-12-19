@@ -23,6 +23,7 @@ This file contains the rules for the code in `src/`. The process rules are in
 | A type that belongs to one function | The file of that function                      |
 | A type that several files share     | A type file: `theme-preference.ts`             |
 | A shared constant                   | `<noun>.ts`                                    |
+| A constant that only one file uses  | Private in that file                           |
 | A component                         | Its own folder: `shell/shell.ts`               |
 | A service or a directive            | Its own file. It is not a plain function file. |
 

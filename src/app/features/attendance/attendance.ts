@@ -8,8 +8,14 @@ import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmToggleImports } from '@spartan-ng/helm/toggle';
 import { getLatestMeetingDate } from './get-latest-meeting-date';
-import { MEETING_WEEKDAY } from './meeting-weekday';
 import { MemberApi } from './member-api';
+import { WEEKDAY } from './weekday';
+
+/**
+ * The weekday of the group meeting: Friday (ADR-0001). Change only this value when the group
+ * meets on a different day.
+ */
+const MEETING_WEEKDAY = WEEKDAY.friday;
 
 /**
  * The attendance page. A leader marks each cub as present or absent for the latest meeting. The
