@@ -1,0 +1,112 @@
+# Testing
+
+This file contains the rules for the unit, integration and e2e tests. The setup of the test
+layers is in [architecture.md](architecture.md#tests). The e2e rules are in
+[e2e/CLAUDE.md](../e2e/CLAUDE.md).
+
+## Contents
+
+- [Tests](#tests)
+- [Find elements](#find-elements)
+- [Test layout](#test-layout)
+- [Coverage](#coverage)
+
+## Tests
+
+| Layer       | Use it for                                                    |
+| ----------- | ------------------------------------------------------------- |
+| Unit        | Logic, services and simple components, with fake dependencies |
+| Integration | A full feature: real providers, router and Spartan overlays   |
+| E2E         | User flows in the built app (Gherkin), accessibility          |
+
+The file patterns, the locations and the commands of the layers are in
+[architecture.md](architecture.md#tests).
+
+- Put each test in the cheapest layer that can prove the behaviour.
+- Do not test the same behaviour in two layers.
+- Name a test double after its role. A fake gives working behaviour or fixed values:
+  `fakeStorage`. A spy or a mock checks calls: `consoleErrorSpy`.
+- Call the MSW stand-in for the backend the mock API: `mock-api/`.
+- Find elements in the order of [Find elements](#find-elements). Do not use CSS selectors.
+- Define the API data in each test. Do not import `mock-api/`. See
+  [ADR-0007](adr/0007-keep-the-mock-api-outside-src-and-let-each-test-own-its-data.md).
+- Follow the e2e rules in [e2e/CLAUDE.md](../e2e/CLAUDE.md).
+
+## Find elements
+
+Find each element the way a user finds it. Use the first query in this table that works. Testing
+Library and Playwright recommend the same order.
+
+| Order | Testing Library (unit, integration) | Playwright (e2e)             | Use it for                            |
+| ----- | ----------------------------------- | ---------------------------- | ------------------------------------- |
+| 1     | `getByRole`                         | `getByRole`                  | Each element with a role and a name   |
+| 2     | `getByLabelText`                    | `getByLabel`                 | A form field                          |
+| 3     | `getByPlaceholderText`              | `getByPlaceholder`           | A form field without a label          |
+| 4     | `getByText`                         | `getByText`                  | Text that has no role                 |
+| 5     | `getByAltText`, `getByTitle`        | `getByAltText`, `getByTitle` | An image or an element with a `title` |
+| 6     | `getByTestId`                       | `getByTestId`                | Only when no query above works        |
+
+- A query by role also checks accessibility. When a screen reader cannot find an element, the
+  test also fails.
+- A test ID adds markup that only tests use. A test ID also passes when the element is not
+  accessible.
+- When a test needs a test ID, first try to make the element accessible.
+- Review checks this order. ESLint cannot check it, because a test ID is correct in some cases.
+
+Sources: the
+[Testing Library query priority](https://testing-library.com/docs/queries/about#priority) and the
+[Playwright best practices](https://playwright.dev/docs/best-practices#use-locators).
+
+## Test layout
+
+Unit and integration tests use the arrange-act-assert layout:
+
+- Each test name starts with "should": `it('should show the moon icon while the dark theme is active')`.
+- Each test has an arrange block, an act block and an assert block.
+- Put one empty line between the blocks. Do not label the blocks with comments.
+- Write one case in each `it`. Do not use `it.each`, `test.each` or `describe.each`.
+- Put related cases in one `describe`.
+- Put one empty line between tests.
+- Do not restore spies in a test. Vitest restores each `vi.spyOn()` spy after each test.
+
+Each test file has this order:
+
+1. The imports.
+2. The shared constants.
+3. The `describe` blocks.
+4. The helper functions.
+
+- Write a helper as a function declaration (`function name() {}`). Do not write it as an arrow
+  function or a class.
+- Do not put a helper in a `describe`.
+- A `const` that only one `describe` uses can stay in that `describe`.
+
+```ts
+it('should apply and store an explicit preference', () => {
+  const { fakeStorage } = provideFakes({ isSystemDark: true });
+  const themeSettings = createThemeSettings();
+
+  themeSettings.setPreference('light');
+  TestBed.tick();
+
+  expect(themeSettings.resolvedTheme()).toBe('light');
+  expect(fakeStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
+});
+```
+
+ESLint checks the test names, `.each`, the block labels, the empty lines around tests and before
+the assert block, and the order in the file. Review checks the empty line between arrange and act.
+
+## Coverage
+
+The coverage rule is based on [TMAP](https://www.tmap.net): code that is not worth a test must not
+be in the project.
+
+- The unit and integration tests together cover 100% of the own code.
+- The 100% applies to statements, branches, functions and lines.
+- A test loads each file in `src/app`.
+- `pnpm test:coverage` fails below 100%. CI runs the same check.
+- When the report shows untested own code, add a test or remove the code.
+- When you cannot test code, change its design or remove it.
+- The report does not include type files, `src/main.ts`, `libs/ui`, `src/testing` and test
+  files.

@@ -17,14 +17,16 @@ a theme toggle, tests, linting, CI/CD, documentation and AI tooling.
 
 ## Documentation
 
-| File                                         | Contents                                   |
-| -------------------------------------------- | ------------------------------------------ |
-| [CONTRIBUTING.md](CONTRIBUTING.md)           | Workflow and all code, test and text rules |
-| [docs/architecture.md](docs/architecture.md) | Structure, layers, tests and delivery      |
-| [e2e/CLAUDE.md](e2e/CLAUDE.md)               | E2E rules                                  |
-| [docs/adr](docs/adr/README.md)               | Architecture decisions (MADR)              |
-| [docs/rfc](docs/rfc/README.md)               | Proposals                                  |
-| [CLAUDE.md](CLAUDE.md)                       | Instructions for Claude Code               |
+| File                                         | Contents                              |
+| -------------------------------------------- | ------------------------------------- |
+| [CLAUDE.md](CLAUDE.md)                       | Instructions for Claude Code          |
+| [CONTRIBUTING.md](CONTRIBUTING.md)           | Workflow and writing rules            |
+| [docs/adr](docs/adr/README.md)               | Architecture decisions (MADR)         |
+| [docs/architecture.md](docs/architecture.md) | Structure, layers, tests and delivery |
+| [docs/code-style.md](docs/code-style.md)     | Code rules                            |
+| [docs/rfc](docs/rfc/README.md)               | Proposals                             |
+| [docs/testing.md](docs/testing.md)           | Test rules                            |
+| [e2e/CLAUDE.md](e2e/CLAUDE.md)               | E2E rules                             |
 
 ## Getting started
 
@@ -91,13 +93,13 @@ marks the repository as a template.
 
 Open the project in [Claude Code](https://claude.com/claude-code). Claude Code uses these files:
 
-| File                     | Contents                                                     |
-| ------------------------ | ------------------------------------------------------------ |
-| `CLAUDE.md`              | Loads the README, CONTRIBUTING.md and `docs/architecture.md` |
-| `e2e/CLAUDE.md`          | The e2e rules                                                |
-| `.mcp.json`              | The Angular CLI, Spartan and Playwright MCP servers          |
-| `.claude/settings.json`  | Permissions and a hook that formats and lints each edit      |
-| `.claude/skills/spartan` | Spartan component skills                                     |
+| File                     | Contents                                                                  |
+| ------------------------ | ------------------------------------------------------------------------- |
+| `CLAUDE.md`              | Loads the README, CONTRIBUTING.md and the files in `docs/` with the rules |
+| `e2e/CLAUDE.md`          | The e2e rules                                                             |
+| `.mcp.json`              | The Angular CLI, Spartan and Playwright MCP servers                       |
+| `.claude/settings.json`  | Permissions and a hook that formats and lints each edit                   |
+| `.claude/skills/spartan` | Spartan component skills                                                  |
 
 - The MCP servers run from `node_modules`. Run `pnpm install` first.
 

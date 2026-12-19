@@ -63,7 +63,7 @@ ADR-0008.
 ## Steps
 
 - Find elements in the order of
-  [Find elements](../CONTRIBUTING.md#find-elements). An example is
+  [Find elements](../docs/testing.md#find-elements). An example is
   `page.getByRole('button', { name: 'Save' })`.
 - Do not use fixed waits (`waitForTimeout`). Use web-first assertions (`await expect(...)`).
 - Set the color scheme with `page.emulateMedia({ colorScheme })`. Do not rely on the operating
