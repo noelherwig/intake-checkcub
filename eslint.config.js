@@ -10,6 +10,7 @@ const jsdoc = require('eslint-plugin-jsdoc');
 const stylistic = require('@stylistic/eslint-plugin');
 const oneFunctionPerFile = require('./eslint-rules/one-function-per-file');
 const componentFolder = require('./eslint-rules/component-folder');
+const templateNoLogic = require('./eslint-rules/template-no-logic');
 
 /** Matches describe(), describe.only() and describe.skip() calls in test files. */
 const DESCRIBE_CALL = '[callee.name="describe"], [callee.object.name="describe"]';
@@ -326,9 +327,12 @@ module.exports = defineConfig([
   {
     files: ['**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
+    plugins: { local: { rules: { 'template-no-logic': templateNoLogic } } },
     rules: {
       '@angular-eslint/template/prefer-control-flow': 'error',
       '@angular-eslint/template/prefer-self-closing-tags': 'error',
+      // A template reads signals. Logic goes to a computed signal in the component.
+      'local/template-no-logic': 'error',
     },
   },
   {

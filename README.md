@@ -56,7 +56,7 @@ pnpm start                     # http://localhost:4200
 | `pnpm adr:new "Title"`                | Makes a new architecture decision record                    |
 | `pnpm rfc:new "Title"`                | Makes a new request for comments                            |
 | `pnpm adr:check`                      | Checks that each ADR has a final status                     |
-| `pnpm test:scripts`                   | Runs the tests of the repository scripts (`node:test`)      |
+| `pnpm test:scripts`                   | Runs the tests of the scripts and local ESLint rules        |
 
 ## Start a new project from this template
 
