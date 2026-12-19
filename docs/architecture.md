@@ -95,7 +95,8 @@ The build starts in `mock-api/main.ts` (the `browser` option in `angular.json`):
 
 1. `mock-api/main.ts` starts the MSW service worker with the handlers in `mock-api/handlers.ts`.
    The worker URL comes from the base href.
-2. Then it imports `src/main.ts`, which starts Angular. Angular also starts when the worker fails.
+2. Then it imports `src/main.ts`, which starts Angular. Angular also starts when the worker fails
+   or does not start in 5 seconds.
 3. The app calls the API with relative URLs, for example `api/members`. The URLs resolve against
    the base href, so they work under each GitHub Pages path.
 
