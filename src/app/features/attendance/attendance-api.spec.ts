@@ -7,7 +7,7 @@ import { type Attendance } from './attendance';
 
 const FRIDAY_11_DECEMBER_2026 = new Date(2026, 11, 11);
 
-const SAVED_ATTENDANCE: Attendance = { presentMemberIds: ['cub-a', 'cub-b'] };
+const SAVED_ATTENDANCE: Attendance = { presentMemberIds: ['member-a', 'member-b'] };
 
 describe('AttendanceApi', () => {
   it('should load the attendance of the meeting date', async () => {

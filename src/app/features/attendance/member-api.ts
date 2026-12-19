@@ -9,10 +9,10 @@ export class MemberApi {
   private readonly http = inject(HttpClient);
 
   /**
-   * Loads the cubs from `GET api/members`. The relative URL resolves against the base href, so the
+   * Loads the members from `GET api/members`. The relative URL resolves against the base href, so the
    * request also works under a GitHub Pages path.
    *
-   * @returns The cubs in alphabetical order of their names. The API sorts them. The request
+   * @returns The members in alphabetical order of their names. The API sorts them. The request
    *   starts when a subscriber subscribes.
    */
   getMembers(): Observable<Member[]> {

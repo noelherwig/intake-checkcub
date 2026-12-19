@@ -94,7 +94,7 @@
   }
 }
 
-/* An extra semantic color for a positive status, for example a present cub. */
+/* An extra semantic color for a positive status, for example a present member. */
 @theme inline {
   --color-success: var(--success);
 }
