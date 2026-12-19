@@ -38,15 +38,17 @@ see each page at a glance. It also keeps the Angular conventions inside each lay
 | Code                                       | Location                                   |
 | ------------------------------------------ | ------------------------------------------ |
 | A route target: a thin page                | `pages/<page>/`, for example `attendance/` |
-| A tab or sub-page of a page                | The folder of that page                    |
+| A tab or a sub-page of a page              | A subfolder in the folder of that page     |
 | A component with domain state or logic     | `features/<name>/<component>/`             |
 | Domain code: a service, a type, a function | `features/<name>/`                         |
 | A child component that one component uses  | The folder of that component               |
-| Code that several features use             | `shared/` or `core/`                       |
+| Domain code that several pages use         | The folder of its feature                  |
+| Code without domain logic that others use  | `shared/`                                  |
+| App-wide code and singletons               | `core/`                                    |
 
 A page is thin. It sets the layout and the heading, and it shows the components of one or more
 features. It has no domain state and no domain logic. The feature owns that logic. An example is
-`features/attendance/attendance-sheet/`.
+`features/attendance/attendance-sheet/`. A tab is also a page, so a tab is also thin.
 
 - The layers are root → `pages` → `features` → `core` → `shared` → `libs/ui`. Each layer imports
   only from the layers below it.
@@ -54,10 +56,22 @@ features. It has no domain state and no domain logic. The feature owns that logi
 - A page has the name of what the user sees or does, with no suffix: `attendance`, not
   `attendance-page`.
 - `app.routes.ts` loads only pages.
-- When a page or a feature area has child routes, it gets a routes file with a hyphen:
+- When a page has child routes, it gets a routes file with a hyphen in its folder:
   `attendance-dashboard-routes.ts`. `app.routes.ts` and `app.config.ts` keep their CLI names.
-- When a second user needs a component, move the component up to the nearest common folder.
+- Only pages have routes files. A routes file in a feature cannot load a page.
+- When a second user needs a component, move the component to the folder in the table above.
+  Do not move it to `pages/` or `features/`. ESLint reads each folder there as a page or a
+  feature.
 - The tree has no fixed depth limit. Review decides when a tree is too deep.
+
+ESLint checks these rules:
+
+| Rule                                         | ESLint rule                                |
+| -------------------------------------------- | ------------------------------------------ |
+| The layers and the imports between them      | `boundaries/dependencies`                  |
+| A page does not inject, store or load data   | `no-restricted-imports` in `src/app/pages` |
+| `app.routes.ts` loads only pages             | `no-restricted-syntax` in `app.routes.ts`  |
+| Each component has its own folder and a spec | `local/component-folder`                   |
 
 We use only the layers of Feature-Sliced Design. We do not use these parts:
 
@@ -72,7 +86,8 @@ We use only the layers of Feature-Sliced Design. We do not use these parts:
 
 - Good, because each route target is in `pages/`.
 - Good, because ESLint (`boundaries/dependencies`) blocks imports between pages and from a
-  feature to a page.
+  feature to a page. This includes dynamic imports.
+- Good, because ESLint blocks state and data access in a page.
 - Good, because a page can use more than one feature.
 - Good, because the logic of a domain stays in its feature folder.
 - Bad, because each page adds a small component around the feature components.
@@ -106,3 +121,13 @@ We use only the layers of Feature-Sliced Design. We do not use these parts:
 - Bad, because "feature" has a different meaning there.
 - Bad, because there is little Angular guidance for it.
 - Bad, because the app is too small for six layers.
+
+## More Information
+
+Because of time constraints, we accept this structure for now. These points stay open:
+
+| Open point                                          | Rule until a new ADR                                  |
+| --------------------------------------------------- | ----------------------------------------------------- |
+| A page connects two features, for example with data | Do not build it. Write an ADR first.                  |
+| The `entities` layer for domain types of all areas  | Keep the types in the feature. Move them with an ADR. |
+| An ESLint check for the depth of the tree           | Review decides when a tree is too deep.               |

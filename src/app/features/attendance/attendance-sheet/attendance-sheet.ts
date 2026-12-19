@@ -34,7 +34,7 @@ export class AttendanceSheet {
   /** The date of the latest meeting. The sheet shows and changes the attendance of this date. */
   protected readonly meetingDate = getLatestMeetingDate(inject(NOW)(), MEETING_WEEKDAY);
 
-  /** The cubs, with the loading and error state. Each visit to the page loads them again. */
+  /** The cubs, with the loading and error state. Each new sheet loads them again. */
   protected readonly members = rxResource({
     stream: () => this.memberApi.getMembers(),
     defaultValue: [],

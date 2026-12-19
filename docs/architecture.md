@@ -68,7 +68,7 @@ error.
 | `mock-api`                                              | `src/main.ts`, and types only (`import type`)           |
 
 ```
-          root (app.ts, app.config.ts, app.routes.ts)
+          root (app.ts, app.config.ts, app.routes.ts) ──► each layer below
              │
              ▼
            pages
@@ -85,8 +85,12 @@ Each layer imports only from the layers below it. The root files can import each
 - A page is thin: layout, heading and feature components. The domain state and logic stay in
   the feature.
 - A page does not import from a different page.
+- A page does not inject, store or load data. ESLint (`no-restricted-imports`) checks this.
+- `app.routes.ts` loads only pages. ESLint (`no-restricted-syntax`) checks this.
 - A feature does not import from a different feature. When two features use the same code, move
   that code to `shared` or `core`.
+- When two pages use the same domain component, keep it in its feature. Do not put shared code
+  directly in `pages/` or `features/`. ESLint reads each folder there as a page or a feature.
 - Code without business logic goes to `shared`. App-wide code and singletons go to `core`.
 - Use the path aliases `@pages/*`, `@features/*`, `@core/*`, `@shared/*` and `@testing/*`.
 - Code in `src/` and `e2e/` does not import `mock-api/`. Only the running app uses the mock API.
@@ -96,7 +100,7 @@ Each layer imports only from the layers below it. The root files can import each
 | Code                                                     | Location                                               |
 | -------------------------------------------------------- | ------------------------------------------------------ |
 | A thin page: a component that a route loads              | `pages/<page>/`                                        |
-| A tab or a sub-page of a page                            | The folder of that page                                |
+| A tab or a sub-page of a page                            | A subfolder in the folder of that page                 |
 | A component with domain state or domain logic            | `features/<name>/<component>/`                         |
 | A child component that only one component uses           | The folder of that component                           |
 | A domain service, a domain type, a domain function       | `features/<name>/`                                     |
@@ -136,7 +140,7 @@ loads `pages/not-found`. Each route sets its own `title` from `APP_NAME` in `cor
 1. Make the folder `src/app/pages/<page>/` with the component, its template and its spec file.
 2. Put the domain code in `src/app/features/<name>/`.
 3. Add a lazy route in `app.routes.ts`.
-4. Add a routes file such as `<page>-routes.ts` when the page has child routes, for example tabs.
+4. When the page has child routes, for example tabs, add `<page>-routes.ts` in the page folder.
 5. Add tests in the correct layer. Add a Gherkin feature in `e2e/features/@<name>/` for the user
    flow.
 
@@ -162,11 +166,11 @@ Code does not call `new Date()` for the current time. It injects the `NOW` token
 
 The project has three test layers.
 
-| Layer       | File pattern               | Location                          | Runs in               | Command                 |
-| ----------- | -------------------------- | --------------------------------- | --------------------- | ----------------------- |
-| Unit        | `*.spec.ts`                | next to the file under test       | Vitest and jsdom      | `pnpm test:unit`        |
-| Integration | `*.integration.spec.ts`    | next to the feature or root files | Vitest, real Chromium | `pnpm test:integration` |
-| E2E         | `*.feature` + `*.steps.ts` | `e2e/features/@<area>/`           | Playwright BDD        | `pnpm e2e`              |
+| Layer       | File pattern               | Location                                | Runs in               | Command                 |
+| ----------- | -------------------------- | --------------------------------------- | --------------------- | ----------------------- |
+| Unit        | `*.spec.ts`                | next to the file under test             | Vitest and jsdom      | `pnpm test:unit`        |
+| Integration | `*.integration.spec.ts`    | next to the feature, page or root files | Vitest, real Chromium | `pnpm test:integration` |
+| E2E         | `*.feature` + `*.steps.ts` | `e2e/features/@<area>/`                 | Playwright BDD        | `pnpm e2e`              |
 
 Each test defines its own API data. No test uses `mock-api/`. The test rules are in
 [testing.md](./testing.md).
@@ -187,6 +191,7 @@ The `integration` configuration of the `test` target in `angular.json` runs each
 | ----------------------------------------------- | ---------------------------------------------------- |
 | The full app (shell, routing, not-found, theme) | `src/app/app.integration.spec.ts`                    |
 | One feature                                     | `src/app/features/<name>/<name>.integration.spec.ts` |
+| One page that shows more than one feature       | `src/app/pages/<page>/<page>.integration.spec.ts`    |
 | A `core` area that needs a real browser         | `src/app/core/<area>/<area>.integration.spec.ts`     |
 
 Render the app with the real providers from `appConfig`. An example is `renderApp` in
