@@ -10,12 +10,12 @@ const NO_SAVED_ATTENDANCE = { presentMemberIds: [] };
 // browser (Vitest browser mode). Each test sets its own API handlers.
 
 describe('App routes', () => {
-  it('should show the cubs from the API on the attendance page at the root URL', async () => {
+  it('should show the members from the API on the attendance page at the root URL', async () => {
     apiWorker.use(
       http.get('*/api/members', () =>
         HttpResponse.json([
-          { id: 'cub-a', name: 'Ada Example' },
-          { id: 'cub-b', name: 'Ben Example' },
+          { id: 'member-a', name: 'Ada Example' },
+          { id: 'member-b', name: 'Ben Example' },
         ]),
       ),
       http.get('*/api/attendance/:date', () => HttpResponse.json(NO_SAVED_ATTENDANCE)),
@@ -28,9 +28,9 @@ describe('App routes', () => {
     expect(screen.getByText('Ben Example')).toBeInTheDocument();
   });
 
-  it('should load the cubs again when the user comes back to the attendance page after an error', async () => {
+  it('should load the members again when the user comes back to the attendance page after an error', async () => {
     apiWorker.use(
-      http.get('*/api/members', () => HttpResponse.json([{ id: 'cub-a', name: 'Ada Example' }])),
+      http.get('*/api/members', () => HttpResponse.json([{ id: 'member-a', name: 'Ada Example' }])),
       http.get('*/api/attendance/:date', () => HttpResponse.json(NO_SAVED_ATTENDANCE)),
     );
     apiWorker.use(

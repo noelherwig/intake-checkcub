@@ -8,9 +8,9 @@ import { type Attendance } from '../attendance';
 import { MemberApi } from '../member-api';
 import { type Member } from '../member';
 
-const CUBS: Member[] = [
-  { id: 'cub-a', name: 'Ada Example' },
-  { id: 'cub-b', name: 'Ben Example' },
+const MEMBERS: Member[] = [
+  { id: 'member-a', name: 'Ada Example' },
+  { id: 'member-b', name: 'Ben Example' },
 ];
 
 const TUESDAY_15_DECEMBER_2026 = new Date(2026, 11, 15, 19, 30);
@@ -21,49 +21,49 @@ const NO_SAVED_ATTENDANCE: Attendance = { presentMemberIds: [] };
 
 describe('AttendanceSheet', () => {
   it('should show the date of the latest Friday', async () => {
-    await renderAttendanceSheet(of(CUBS));
+    await renderAttendanceSheet(of(MEMBERS));
 
     expect(screen.getByText('Friday 11 December 2026')).toBeInTheDocument();
   });
 
-  it('should show the date of the latest Friday while the cubs load', async () => {
+  it('should show the date of the latest Friday while the members load', async () => {
     await renderAttendanceSheet(NEVER);
 
     expect(screen.getByText('Friday 11 December 2026')).toBeInTheDocument();
   });
 
-  it('should show a loading status while the cubs load', async () => {
+  it('should show a loading status while the members load', async () => {
     await renderAttendanceSheet(NEVER);
 
-    expect(screen.getByRole('status', { name: 'Loading the cubs' })).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: 'Loading the members' })).toBeInTheDocument();
   });
 
-  it('should show a button with the name of each cub in a list', async () => {
-    await renderAttendanceSheet(of(CUBS));
+  it('should show a button with the name of each member in a list', async () => {
+    await renderAttendanceSheet(of(MEMBERS));
 
-    const cubButtons = within(screen.getByRole('list')).getAllByRole('button');
+    const memberButtons = within(screen.getByRole('list')).getAllByRole('button');
 
-    expect(cubButtons).toHaveLength(2);
-    expect(cubButtons[0]).toHaveAccessibleName('Ada Example');
-    expect(cubButtons[1]).toHaveAccessibleName('Ben Example');
+    expect(memberButtons).toHaveLength(2);
+    expect(memberButtons[0]).toHaveAccessibleName('Ada Example');
+    expect(memberButtons[1]).toHaveAccessibleName('Ben Example');
   });
 
-  it('should show each cub as absent at the start', async () => {
-    await renderAttendanceSheet(of(CUBS));
+  it('should show each member as absent at the start', async () => {
+    await renderAttendanceSheet(of(MEMBERS));
 
     expect(screen.getByRole('button', { name: 'Ada Example', pressed: false })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ben Example', pressed: false })).toBeInTheDocument();
   });
 
-  it('should show that no cub is present at the start', async () => {
-    await renderAttendanceSheet(of(CUBS));
+  it('should show that no member is present at the start', async () => {
+    await renderAttendanceSheet(of(MEMBERS));
 
     expect(screen.getByText('0 of 2 present')).toBeInTheDocument();
   });
 
-  it('should mark a cub as present after a tap', async () => {
+  it('should mark a member as present after a tap', async () => {
     const user = userEvent.setup();
-    await renderAttendanceSheet(of(CUBS));
+    await renderAttendanceSheet(of(MEMBERS));
 
     await user.click(screen.getByRole('button', { name: 'Ada Example' }));
 
@@ -71,9 +71,9 @@ describe('AttendanceSheet', () => {
     expect(screen.getByText('1 of 2 present')).toBeInTheDocument();
   });
 
-  it('should mark a present cub as absent after a second tap', async () => {
+  it('should mark a present member as absent after a second tap', async () => {
     const user = userEvent.setup();
-    await renderAttendanceSheet(of(CUBS));
+    await renderAttendanceSheet(of(MEMBERS));
     await user.click(screen.getByRole('button', { name: 'Ada Example' }));
 
     await user.click(screen.getByRole('button', { name: 'Ada Example' }));
@@ -82,16 +82,16 @@ describe('AttendanceSheet', () => {
     expect(screen.getByText('0 of 2 present')).toBeInTheDocument();
   });
 
-  it('should show an error message when the cubs do not load', async () => {
+  it('should show an error message when the members do not load', async () => {
     await renderAttendanceSheet(throwError(() => new Error('Server error')));
 
-    expect(screen.getByRole('alert')).toHaveTextContent('The cubs did not load.');
+    expect(screen.getByRole('alert')).toHaveTextContent('The members did not load.');
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
     expect(screen.queryByText(/present$/)).not.toBeInTheDocument();
   });
 
   it('should show an error message when the saved attendance does not load', async () => {
-    await renderAttendanceSheet(of(CUBS), {
+    await renderAttendanceSheet(of(MEMBERS), {
       savedAttendance$: throwError(() => new Error('Server error')),
     });
 
@@ -100,15 +100,15 @@ describe('AttendanceSheet', () => {
   });
 
   it('should show a loading status while the saved attendance loads', async () => {
-    await renderAttendanceSheet(of(CUBS), { savedAttendance$: NEVER });
+    await renderAttendanceSheet(of(MEMBERS), { savedAttendance$: NEVER });
 
-    expect(screen.getByRole('status', { name: 'Loading the cubs' })).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: 'Loading the members' })).toBeInTheDocument();
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
   });
 
-  it('should show the saved present cubs as present', async () => {
-    await renderAttendanceSheet(of(CUBS), {
-      savedAttendance$: of({ presentMemberIds: ['cub-b'] }),
+  it('should show the saved present members as present', async () => {
+    await renderAttendanceSheet(of(MEMBERS), {
+      savedAttendance$: of({ presentMemberIds: ['member-b'] }),
     });
 
     expect(screen.getByRole('button', { name: 'Ada Example', pressed: false })).toBeInTheDocument();
@@ -122,7 +122,7 @@ describe('AttendanceSheet', () => {
     });
 
     it('should not show a save status before the first tap', async () => {
-      await renderAttendanceSheet(of(CUBS));
+      await renderAttendanceSheet(of(MEMBERS));
 
       expect(screen.queryByText('Saved')).not.toBeInTheDocument();
       expect(screen.queryByText('Saving…')).not.toBeInTheDocument();
@@ -130,7 +130,7 @@ describe('AttendanceSheet', () => {
 
     it('should not save the attendance directly after a tap', async () => {
       const user = setUpUserWithFakeTimers();
-      const { saveAttendanceSpy } = await renderAttendanceSheet(of(CUBS));
+      const { saveAttendanceSpy } = await renderAttendanceSheet(of(MEMBERS));
 
       await user.click(screen.getByRole('button', { name: 'Ada Example' }));
 
@@ -139,21 +139,21 @@ describe('AttendanceSheet', () => {
 
     it('should save the full attendance after the pause', async () => {
       const user = setUpUserWithFakeTimers();
-      const { fixture, saveAttendanceSpy } = await renderAttendanceSheet(of(CUBS), {
-        savedAttendance$: of({ presentMemberIds: ['cub-b'] }),
+      const { fixture, saveAttendanceSpy } = await renderAttendanceSheet(of(MEMBERS), {
+        savedAttendance$: of({ presentMemberIds: ['member-b'] }),
       });
 
       await user.click(screen.getByRole('button', { name: 'Ada Example' }));
       await waitForAutosave(fixture);
 
       expect(saveAttendanceSpy).toHaveBeenCalledExactlyOnceWith(FRIDAY_11_DECEMBER_2026, {
-        presentMemberIds: ['cub-b', 'cub-a'],
+        presentMemberIds: ['member-b', 'member-a'],
       });
     });
 
     it('should save one time after fast taps', async () => {
       const user = setUpUserWithFakeTimers();
-      const { fixture, saveAttendanceSpy } = await renderAttendanceSheet(of(CUBS));
+      const { fixture, saveAttendanceSpy } = await renderAttendanceSheet(of(MEMBERS));
 
       await user.click(screen.getByRole('button', { name: 'Ada Example' }));
       await user.click(screen.getByRole('button', { name: 'Ben Example' }));
@@ -161,13 +161,13 @@ describe('AttendanceSheet', () => {
       await waitForAutosave(fixture);
 
       expect(saveAttendanceSpy).toHaveBeenCalledExactlyOnceWith(FRIDAY_11_DECEMBER_2026, {
-        presentMemberIds: ['cub-b'],
+        presentMemberIds: ['member-b'],
       });
     });
 
     it('should show that the app saves the attendance while the save runs', async () => {
       const user = setUpUserWithFakeTimers();
-      const { fixture } = await renderAttendanceSheet(of(CUBS), { saveResult$: NEVER });
+      const { fixture } = await renderAttendanceSheet(of(MEMBERS), { saveResult$: NEVER });
 
       await user.click(screen.getByRole('button', { name: 'Ada Example' }));
       await waitForAutosave(fixture);
@@ -178,7 +178,7 @@ describe('AttendanceSheet', () => {
     it('should show that the attendance is saved after the save', async () => {
       const user = setUpUserWithFakeTimers();
       const saveResult$ = new Subject<null>();
-      const { fixture } = await renderAttendanceSheet(of(CUBS), { saveResult$ });
+      const { fixture } = await renderAttendanceSheet(of(MEMBERS), { saveResult$ });
       await user.click(screen.getByRole('button', { name: 'Ada Example' }));
       await waitForAutosave(fixture);
 
