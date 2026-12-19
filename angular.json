@@ -21,7 +21,7 @@
         "build": {
           "builder": "@angular/build:application",
           "options": {
-            "browser": "src/main.ts",
+            "browser": "mock-api/main.ts",
             "tsConfig": "tsconfig.app.json",
             "assets": [
               {
@@ -97,6 +97,7 @@
               "src/**/*.ts",
               "src/**/*.html",
               "libs/**/*.ts",
+              "mock-api/**/*.ts",
               "e2e/**/*.ts",
               "scripts/**/*.mjs",
               "eslint-rules/**/*.js",

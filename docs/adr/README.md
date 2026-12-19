@@ -25,5 +25,8 @@ This folder holds the architecture decisions of the project. Each decision is on
 - [ADR-0004](./0004-merge-pull-requests-with-a-squash-merge.md): Merge pull requests with a squash merge
 - [ADR-0005](./0005-merge-an-adr-only-with-a-final-status.md): Merge an ADR only with a final status
 - [ADR-0006](./0006-plan-the-work-in-vertical-slices-with-a-human-review-of-each-change.md): Plan the work in vertical slices with a human review of each change
+- [ADR-0007](./0007-keep-the-mock-api-outside-src-and-let-each-test-own-its-data.md): Keep the mock API outside src and let each test own its data
+- [ADR-0008](./0008-control-the-api-in-e2e-tests-with-msw-playwright.md): Control the API in e2e tests with msw-playwright
+- [ADR-0009](./0009-accept-the-generated-spartan-components-without-a-review.md): Accept the generated Spartan components without a review
 
 <!-- adr-index:end -->

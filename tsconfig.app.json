@@ -3,6 +3,6 @@
   "compilerOptions": {
     "types": []
   },
-  "include": ["src/**/*.ts", "libs/ui/**/src/**/*.ts"],
+  "include": ["src/**/*.ts", "mock-api/**/*.ts", "libs/ui/**/src/**/*.ts"],
   "exclude": ["src/**/*.spec.ts", "src/testing/**"]
 }

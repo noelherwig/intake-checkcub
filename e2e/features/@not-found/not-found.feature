@@ -10,5 +10,5 @@ Feature: Not-found page
     Given I open the page "/does-not-exist"
     When I follow the link "Back to home"
     Then I am on the page "/"
-    And the main heading is "Intake Checkcub"
+    And the main heading is "Attendance"
     And the page has no accessibility violations

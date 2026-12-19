@@ -1,13 +1,28 @@
 import AxeBuilder from '@axe-core/playwright';
+import { defineNetworkFixture, type NetworkFixture } from '@msw/playwright';
 import { expect, type Page } from '@playwright/test';
 import { createBdd, test as base } from 'playwright-bdd';
 
 interface Fixtures {
   /** Runs an axe scan on the current page and fails on serious or critical violations. */
   expectAccessible: (page?: Page) => Promise<void>;
+  /**
+   * Controls the API responses of the scenario. It starts without handlers. Each step adds its
+   * own handlers and data with `network.use()`. Requests without a handler go to the server.
+   */
+  network: NetworkFixture;
 }
 
 export const test = base.extend<Fixtures>({
+  network: [
+    async ({ context }, use) => {
+      const network = defineNetworkFixture({ context, handlers: [], onUnhandledFrame: 'bypass' });
+      await network.enable();
+      await use(network);
+      await network.disable();
+    },
+    { auto: true },
+  ],
   expectAccessible: async ({ page }, use) => {
     await use(async (target = page) => {
       const axeResults = await new AxeBuilder({ page: target })

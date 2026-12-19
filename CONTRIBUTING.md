@@ -65,7 +65,8 @@ Claude Code writes most of the code. A human owns each decision.
 | Ship   | Claude Code | Commit, push and open the pull request.                                   |
 | Merge  | Human       | Merge the pull request. Claude Code does not merge.                       |
 
-- Do not merge code that you cannot explain.
+- Do not merge code that you cannot explain. The only exception is the code in `libs/ui`
+  (ADR-0009).
 - `.claude/settings.json` blocks the merge commands of the GitHub CLI for Claude Code.
 - Turn a repeated mistake into a lint rule, a CI check or a rule in this file.
 
@@ -166,6 +167,7 @@ ESLint checks the folder, the template file and the spec file (`local/component-
 - Change the theme variables in `src/styles.css`.
 - The Spartan CLI generates the code in `libs/ui`. Change it only on purpose, and keep the Spartan
   conventions there.
+- The review does not check any code in `libs/ui`, also not a change in it (ADR-0009).
 
 ## Names
 
@@ -247,6 +249,8 @@ ESLint (`eslint-plugin-jsdoc`) checks this. The fixer of ESLint does not add emp
   `fakeStorage`. A spy or a mock checks calls: `consoleErrorSpy`.
 - Call the MSW stand-in for the backend the mock API: `mock-api/`.
 - Find elements in the order of [Find elements](#find-elements). Do not use CSS selectors.
+- Define the API data in each test. Do not import `mock-api/`. See
+  [ADR-0007](docs/adr/0007-keep-the-mock-api-outside-src-and-let-each-test-own-its-data.md).
 - Follow the e2e rules in [e2e/CLAUDE.md](e2e/CLAUDE.md).
 
 ## Find elements

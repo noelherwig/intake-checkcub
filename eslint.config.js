@@ -99,12 +99,12 @@ module.exports = defineConfig([
   },
   {
     // No inline eslint-disable comments in application code.
-    files: ['src/**/*.ts', 'src/**/*.html'],
+    files: ['src/**/*.ts', 'src/**/*.html', 'mock-api/**/*.ts'],
     linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: 'error' },
   },
   {
     // Architecture boundaries for application code.
-    files: ['src/**/*.ts'],
+    files: ['src/**/*.ts', 'mock-api/**/*.ts'],
     plugins: { boundaries },
     settings: {
       'import/resolver': { typescript: { project: './tsconfig.json' } },
@@ -114,11 +114,15 @@ module.exports = defineConfig([
         { type: 'shared', pattern: 'src/app/shared' },
         { type: 'testing', pattern: 'src/testing' },
         { type: 'ui', pattern: 'libs/ui/*' },
+        // The mock API: the stand-in backend of the running app (ADR-0007). It is not part of src.
+        { type: 'mock-api', pattern: 'mock-api' },
       ],
       'boundaries/files': [
         { pattern: '**/*.spec.ts', category: 'test' },
         // Root files: app.ts, app.config.ts, app.routes.ts
         { pattern: 'src/app/*.ts', category: 'root' },
+        // The bootstrap file of the real app. The mock API entry point loads it.
+        { pattern: 'src/main.ts', category: 'entry' },
       ],
     },
     rules: {
@@ -132,7 +136,7 @@ module.exports = defineConfig([
               allow: { to: { element: { types: ['core', 'feature', 'shared', 'ui'] } } },
             },
             {
-              from: { file: { categories: 'root' } },
+              from: { file: { categories: ['root', 'entry'] } },
               allow: { to: { file: { categories: 'root' } } },
             },
             {
@@ -151,6 +155,46 @@ module.exports = defineConfig([
               from: { file: { categories: 'test' } },
               allow: { to: { element: { type: 'testing' } } },
             },
+            {
+              // The direction is always mock-api → src. The mock API loads the bootstrap file.
+              from: { element: { type: 'mock-api' } },
+              allow: { to: { file: { categories: 'entry' } } },
+            },
+            {
+              // The mock API uses only types from the app, such as the API contract. Write
+              // `import type { … }`. The inline form `import { type … }` counts as a value import.
+              from: { element: { type: 'mock-api' } },
+              allow: {
+                to: { element: { types: ['core', 'feature', 'shared'] } },
+                dependency: { kind: 'type' },
+              },
+            },
+            {
+              from: { element: { type: 'mock-api' } },
+              disallow: {
+                to: { element: { types: ['core', 'feature', 'shared'] } },
+                dependency: { kind: 'value' },
+              },
+              message:
+                'The mock API imports only types from the app. Write `import type { … }`, not `import { type … }`.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // Only the running app uses the mock API. Each test defines its own API data (ADR-0007).
+    files: ['src/**/*.ts', 'e2e/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/mock-api', '**/mock-api/**'],
+              message: 'Only the running app uses the mock API. Tests own their data.',
+            },
           ],
         },
       ],
@@ -159,7 +203,7 @@ module.exports = defineConfig([
   {
     // JSDoc on each exported function, class and type, and on the public methods of exported
     // classes. Private helpers do not need JSDoc. This does not apply to libs/ui (generated code).
-    files: ['src/**/*.ts', 'e2e/**/*.ts'],
+    files: ['src/**/*.ts', 'e2e/**/*.ts', 'mock-api/**/*.ts'],
     extends: [jsdoc.configs['flat/recommended-typescript-error']],
     rules: {
       'jsdoc/require-jsdoc': [
@@ -196,7 +240,7 @@ module.exports = defineConfig([
     // Descriptive names. ESLint checks two parts: boolean names start with is, has, should or can,
     // and generic names are not allowed. Review checks the rest (the name says what it holds and
     // names its subject; a function name starts with a verb, or with "to" for a conversion).
-    files: ['src/**/*.ts', 'e2e/**/*.ts'],
+    files: ['src/**/*.ts', 'e2e/**/*.ts', 'mock-api/**/*.ts'],
     rules: {
       '@typescript-eslint/naming-convention': [
         'error',

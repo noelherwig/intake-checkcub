@@ -9,6 +9,7 @@ a theme toggle, tests, linting, CI/CD, documentation and AI tooling.
 | Area       | Contents                                                                                                  |
 | ---------- | --------------------------------------------------------------------------------------------------------- |
 | App        | Angular (zoneless, strict), Tailwind CSS, Spartan NG with a light, dark and system theme                  |
+| API        | A mock API with MSW in `mock-api/`. The build starts it before Angular, also on GitHub Pages.             |
 | Tests      | Vitest and jsdom (unit), Vitest browser mode (integration), Playwright BDD and axe (e2e), merged coverage |
 | Quality    | ESLint with architecture boundaries, Prettier, Husky, lint-staged, commitlint                             |
 | GitHub     | CI, deployment to Pages, PR previews, CodeQL, release-please, Dependabot, PR and issue templates          |

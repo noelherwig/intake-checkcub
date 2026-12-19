@@ -5,7 +5,10 @@ export const routes: Routes = [
   {
     path: '',
     title: APP_NAME,
-    loadComponent: () => import('./features/home/home').then((homeModule) => homeModule.Home),
+    loadComponent: () =>
+      import('./features/attendance/attendance').then(
+        (attendanceModule) => attendanceModule.Attendance,
+      ),
   },
   {
     path: '**',

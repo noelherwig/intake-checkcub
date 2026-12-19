@@ -1,0 +1,21 @@
+<section class="flex flex-col gap-6">
+  <h1 class="text-3xl font-bold tracking-tight">Attendance</h1>
+
+  @if (members.isLoading()) {
+    <hlm-spinner aria-label="Loading the cubs" class="text-2xl" />
+  } @else if (members.error()) {
+    <hlm-alert variant="destructive">
+      <h2 hlmAlertTitle>The cubs did not load. Try again later.</h2>
+    </hlm-alert>
+  } @else {
+    <ul hlmItemGroup class="max-w-md gap-2">
+      @for (member of members.value(); track member.id) {
+        <li hlmItem variant="outline" size="sm">
+          <div hlmItemContent>
+            <span hlmItemTitle>{{ member.name }}</span>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>

@@ -49,6 +49,17 @@ e2e/
   critical WCAG 2.1 AA violations.
 - Make each scenario independent. Do not share state between scenarios. Do not rely on the order.
 
+## Smoke scenarios
+
+A scenario with the tag `@smoke` runs against the mock API of the build, not against the
+`network` fixture. The smoke projects in `playwright.config.ts` allow service workers. See
+ADR-0008.
+
+- Add `@smoke` only to a scenario that must prove the real mock API works.
+- Do not call `network.use()` in a smoke scenario.
+- Do not check the data of the mock API. Check that the data shows (ADR-0007).
+- Keep the number of smoke scenarios small.
+
 ## Steps
 
 - Find elements in the order of
