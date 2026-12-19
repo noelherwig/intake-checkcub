@@ -1,6 +1,6 @@
 import { type Page } from '@playwright/test';
 import { type NetworkFixture } from '@msw/playwright';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { type Attendance } from '../../../src/app/features/attendance/attendance';
 import { type Member } from '../../../src/app/features/attendance/member';
 import { expect, Given, Then, toAppUrl, When } from '../../fixtures';
@@ -15,6 +15,9 @@ interface ScenarioApi {
   attendance: Attendance;
   saveRequestCount: number;
 }
+
+/** The answer of the API to a save: a success, an error, or no answer while the scenario runs. */
+type SaveResponse = 'success' | 'error' | 'slow';
 
 Given('all members are absent', async ({ page, network }) => {
   await openAppWithApi(page, network, []);
@@ -40,6 +43,36 @@ Given('the app saved {int} members as present', async ({ page, network }, member
 });
 
 // The autosave waits for a pause. The next step waits for the result with a web-first assertion.
+Given('the API returns an error for the save', async ({ page, network }) => {
+  await openAppWithApi(page, network, [], 'error');
+});
+
+Given('the API is slow', async ({ page, network }) => {
+  await openAppWithApi(page, network, [], 'slow');
+});
+
+Given('the last save failed', async ({ page, network }) => {
+  await openAppWithApi(page, network, [], 'error');
+  await tapMembers(page, 1);
+  await expect(page.getByRole('status')).toHaveText('Save failed, try again');
+});
+
+Given('the API works again', ({ page, network }) => {
+  const scenarioApi = scenarioApis.get(page);
+
+  if (scenarioApi) {
+    network.use(createSaveHandler(scenarioApi, 'success'));
+  }
+});
+
+When('the leader marks a member as present', async ({ page }) => {
+  await tapMembers(page, 1);
+});
+
+When('the leader selects {string}', async ({ page }, buttonName: string) => {
+  await page.getByRole('button', { name: buttonName }).click();
+});
+
 When('the leader stops tapping for a short time', () => undefined);
 
 When('the leader taps {int} members quickly', async ({ page }, memberCount: number) => {
@@ -79,7 +112,12 @@ function createMembers(memberCount: number): Member[] {
   });
 }
 
-async function openAppWithApi(page: Page, network: NetworkFixture, savedMemberIds: string[]) {
+async function openAppWithApi(
+  page: Page,
+  network: NetworkFixture,
+  savedMemberIds: string[],
+  saveResponse: SaveResponse = 'success',
+) {
   const scenarioApi: ScenarioApi = {
     attendance: { presentMemberIds: savedMemberIds },
     saveRequestCount: 0,
@@ -88,13 +126,26 @@ async function openAppWithApi(page: Page, network: NetworkFixture, savedMemberId
   network.use(
     http.get('*/api/members', () => HttpResponse.json(createMembers(MEMBER_COUNT))),
     http.get('*/api/attendance/:date', () => HttpResponse.json(scenarioApi.attendance)),
-    http.put('*/api/attendance/:date', async ({ request }) => {
-      scenarioApi.saveRequestCount += 1;
-      scenarioApi.attendance = (await request.json()) as Attendance;
-      return new HttpResponse(null, { status: 204 });
-    }),
+    createSaveHandler(scenarioApi, saveResponse),
   );
   await page.goto(toAppUrl('/'));
+}
+
+function createSaveHandler(scenarioApi: ScenarioApi, saveResponse: SaveResponse) {
+  return http.put('*/api/attendance/:date', async ({ request }) => {
+    scenarioApi.saveRequestCount += 1;
+
+    if (saveResponse === 'error') {
+      return new HttpResponse(null, { status: 500 });
+    }
+
+    if (saveResponse === 'slow') {
+      await delay('infinite');
+    }
+
+    scenarioApi.attendance = (await request.json()) as Attendance;
+    return new HttpResponse(null, { status: 204 });
+  });
 }
 
 async function tapMembers(page: Page, memberCount: number) {

@@ -5,9 +5,20 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck } from '@ng-icons/lucide';
 import { NOW } from '@core/clock/clock-tokens';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmToggleImports } from '@spartan-ng/helm/toggle';
-import { concatMap, debounceTime, map, startWith, Subject } from 'rxjs';
+import {
+  catchError,
+  concatMap,
+  debounceTime,
+  map,
+  merge,
+  type Observable,
+  of,
+  startWith,
+  Subject,
+} from 'rxjs';
 import { AttendanceApi } from '../attendance-api';
 import { type Attendance } from '../attendance';
 import { getLatestMeetingDate } from '../get-latest-meeting-date';
@@ -30,16 +41,23 @@ const AUTOSAVE_DELAY_MS = 1500;
 const NO_SAVED_ATTENDANCE: Attendance = { presentMemberIds: [] };
 
 /** The status of the autosave. The sheet shows no status before the first save. */
-type SaveStatus = 'idle' | 'saving' | 'saved';
+type SaveStatus = 'idle' | 'saving' | 'saved' | 'failed';
 
 /**
  * The attendance sheet of the latest meeting. A leader marks each member as present or absent. The
  * sheet loads the saved attendance. After a pause without taps, it saves the full attendance
- * (ADR-0003).
+ * (ADR-0003). After a failed save, the leader can try again.
  */
 @Component({
   selector: 'app-attendance-sheet',
-  imports: [DatePipe, NgIcon, HlmAlertImports, HlmSpinnerImports, HlmToggleImports],
+  imports: [
+    DatePipe,
+    NgIcon,
+    HlmAlertImports,
+    HlmButtonImports,
+    HlmSpinnerImports,
+    HlmToggleImports,
+  ],
   providers: [provideIcons({ lucideCheck })],
   templateUrl: './attendance-sheet.html',
   host: { class: 'flex flex-col gap-6' },
@@ -76,24 +94,31 @@ export class AttendanceSheet {
   /** Each change of the attendance. The autosave waits for a pause in these changes. */
   private readonly attendanceChanges = new Subject<ReadonlySet<string>>();
 
+  /** Each "Try again" after a failed save. A retry saves at once, without the pause. */
+  private readonly retries = new Subject<void>();
+
   /**
    * The status of the autosave. Each save sends the full attendance. `concatMap` keeps the saves
    * in order, so the last save wins.
    */
   protected readonly saveStatus = toSignal(
-    this.attendanceChanges.pipe(
-      debounceTime(AUTOSAVE_DELAY_MS),
+    merge(
+      this.attendanceChanges.pipe(debounceTime(AUTOSAVE_DELAY_MS)),
+      this.retries.pipe(map(() => this.presentMemberIds())),
+    ).pipe(
       concatMap((presentMemberIds) =>
-        this.attendanceApi
-          .saveAttendance(this.meetingDate, { presentMemberIds: [...presentMemberIds] })
-          .pipe(
-            map((): SaveStatus => 'saved'),
-            startWith<SaveStatus>('saving'),
-          ),
+        toSaveStatus(
+          this.attendanceApi.saveAttendance(this.meetingDate, {
+            presentMemberIds: [...presentMemberIds],
+          }),
+        ),
       ),
     ),
     { initialValue: 'idle' },
   );
+
+  /** True after a failed save. The sheet then shows the "Try again" button. */
+  protected readonly isSaveFailed = computed(() => this.saveStatus() === 'failed');
 
   /** Each member with its status, in the order of the API. */
   protected readonly members = computed(() =>
@@ -120,4 +145,17 @@ export class AttendanceSheet {
     });
     this.attendanceChanges.next(this.presentMemberIds());
   }
+
+  protected retrySave(): void {
+    this.retries.next();
+  }
+}
+
+// A failed save gives `failed` and completes, so the autosave can start a new save after it.
+function toSaveStatus(saveRequest: Observable<unknown>): Observable<SaveStatus> {
+  return saveRequest.pipe(
+    map((): SaveStatus => 'saved'),
+    catchError(() => of<SaveStatus>('failed')),
+    startWith<SaveStatus>('saving'),
+  );
 }
