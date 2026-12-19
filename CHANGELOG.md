@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/noelherwig/intake-checkcub/compare/v0.3.0...v0.4.0) (2026-12-19)
+
+
+### Features
+
+* save the attendance with a debounced autosave ([#29](https://github.com/noelherwig/intake-checkcub/issues/29)) ([c7f5e21](https://github.com/noelherwig/intake-checkcub/commit/c7f5e2191504577c8f7e0b5e1c1ec3dd1fc1c501))
+
 ## [0.3.0](https://github.com/noelherwig/intake-checkcub/compare/v0.2.0...v0.3.0) (2026-12-19)
 
 
