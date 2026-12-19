@@ -1,11 +1,11 @@
 Feature: Take the attendance
-  A leader opens the app on the latest Friday. The leader taps each cub to mark the cub as
-  present or absent. A summary line shows how many cubs are present.
+  A leader opens the app on the latest Friday. The leader taps each member to mark the member as
+  present or absent. A summary line shows how many members are present.
 
-  Scenario: A leader sees the cubs
-    Given the API has 18 cubs
+  Scenario: A leader sees the members
+    Given the API has 18 members
     When the leader opens the app
-    Then the leader sees the names of the 18 cubs
+    Then the leader sees the names of the 18 members
     And the page has no accessibility violations
 
   Scenario: The member list does not load
@@ -16,27 +16,27 @@ Feature: Take the attendance
 
   Scenario: The app opens on the latest Friday
     Given today is Tuesday 15 December 2026
-    And the API has 18 cubs
+    And the API has 18 members
     When the leader opens the app
     Then the leader sees the attendance for Friday 11 December 2026
     And the page has no accessibility violations
 
-  Scenario: A leader marks a cub as present
-    Given all cubs are absent
-    When the leader taps a cub
-    Then the cub is present
+  Scenario: A leader marks a member as present
+    Given all members are absent
+    When the leader taps a member
+    Then the member is present
     And the summary shows "1 of 18 present"
     And the page has no accessibility violations
 
   Scenario: A leader corrects a mistake
-    Given a cub is present
-    When the leader taps the cub
-    Then the cub is absent
+    Given a member is present
+    When the leader taps the member
+    Then the member is absent
     And the page has no accessibility violations
 
   @smoke
-  Scenario: A leader sees the cubs from the mock API of the build
+  Scenario: A leader sees the members from the mock API of the build
     Given the app uses the mock API of the build
     When the leader opens the app
-    Then the leader sees a list of cubs
+    Then the leader sees a list of members
     And the page has no accessibility violations

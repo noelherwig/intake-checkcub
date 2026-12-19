@@ -5,9 +5,9 @@ import { firstValueFrom } from 'rxjs';
 import { MemberApi } from './member-api';
 import { type Member } from './member';
 
-const CUBS: Member[] = [
-  { id: 'cub-a', name: 'Ada Example' },
-  { id: 'cub-b', name: 'Ben Example' },
+const MEMBERS: Member[] = [
+  { id: 'member-a', name: 'Ada Example' },
+  { id: 'member-b', name: 'Ben Example' },
 ];
 
 describe('MemberApi', () => {
@@ -15,9 +15,9 @@ describe('MemberApi', () => {
     const { memberApi, httpTesting } = createMemberApi();
 
     const membersPromise = firstValueFrom(memberApi.getMembers());
-    httpTesting.expectOne({ method: 'GET', url: 'api/members' }).flush(CUBS);
+    httpTesting.expectOne({ method: 'GET', url: 'api/members' }).flush(MEMBERS);
 
-    expect(await membersPromise).toEqual(CUBS);
+    expect(await membersPromise).toEqual(MEMBERS);
   });
 
   it('should give an HTTP error when the members endpoint fails', async () => {

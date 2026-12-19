@@ -33,7 +33,7 @@ const NO_SAVED_ATTENDANCE: Attendance = { presentMemberIds: [] };
 type SaveStatus = 'idle' | 'saving' | 'saved';
 
 /**
- * The attendance sheet of the latest meeting. A leader marks each cub as present or absent. The
+ * The attendance sheet of the latest meeting. A leader marks each member as present or absent. The
  * sheet loads the saved attendance. After a pause without taps, it saves the full attendance
  * (ADR-0003).
  */
@@ -51,8 +51,8 @@ export class AttendanceSheet {
   /** The date of the latest meeting. The sheet shows and changes the attendance of this date. */
   protected readonly meetingDate = getLatestMeetingDate(inject(NOW)(), MEETING_WEEKDAY);
 
-  /** The cubs, with the loading and error state. Each new sheet loads them again. */
-  protected readonly members = rxResource({
+  /** The members, with the loading and error state. Each new sheet loads them again. */
+  protected readonly memberList = rxResource({
     stream: () => this.memberApi.getMembers(),
     defaultValue: [],
   });
@@ -63,13 +63,13 @@ export class AttendanceSheet {
     defaultValue: NO_SAVED_ATTENDANCE,
   });
 
-  /** True while the cubs or the saved attendance load. */
+  /** True while the members or the saved attendance load. */
   protected readonly isLoading = computed(
-    () => this.members.isLoading() || this.savedAttendance.isLoading(),
+    () => this.memberList.isLoading() || this.savedAttendance.isLoading(),
   );
 
-  /** The ids of the cubs that are present. The saved attendance gives the start value. */
-  private readonly presentCubIds = linkedSignal<ReadonlySet<string>>(
+  /** The ids of the members that are present. The saved attendance gives the start value. */
+  private readonly presentMemberIds = linkedSignal<ReadonlySet<string>>(
     () => new Set(this.savedAttendance.value().presentMemberIds),
   );
 
@@ -83,9 +83,9 @@ export class AttendanceSheet {
   protected readonly saveStatus = toSignal(
     this.attendanceChanges.pipe(
       debounceTime(AUTOSAVE_DELAY_MS),
-      concatMap((presentCubIds) =>
+      concatMap((presentMemberIds) =>
         this.attendanceApi
-          .saveAttendance(this.meetingDate, { presentMemberIds: [...presentCubIds] })
+          .saveAttendance(this.meetingDate, { presentMemberIds: [...presentMemberIds] })
           .pipe(
             map((): SaveStatus => 'saved'),
             startWith<SaveStatus>('saving'),
@@ -95,29 +95,29 @@ export class AttendanceSheet {
     { initialValue: 'idle' },
   );
 
-  /** Each cub with its status, in the order of the API. */
-  protected readonly cubs = computed(() =>
-    this.members.value().map((member) => ({
+  /** Each member with its status, in the order of the API. */
+  protected readonly members = computed(() =>
+    this.memberList.value().map((member) => ({
       ...member,
-      isPresent: this.presentCubIds().has(member.id),
+      isPresent: this.presentMemberIds().has(member.id),
     })),
   );
 
-  /** The number of cubs that are present. */
-  protected readonly presentCubCount = computed(() => this.presentCubIds().size);
+  /** The number of members that are present. */
+  protected readonly presentMemberCount = computed(() => this.presentMemberIds().size);
 
-  protected togglePresence(cubId: string): void {
-    this.presentCubIds.update((presentCubIds) => {
-      const updatedCubIds = new Set(presentCubIds);
+  protected togglePresence(memberId: string): void {
+    this.presentMemberIds.update((presentMemberIds) => {
+      const updatedMemberIds = new Set(presentMemberIds);
 
-      if (updatedCubIds.has(cubId)) {
-        updatedCubIds.delete(cubId);
+      if (updatedMemberIds.has(memberId)) {
+        updatedMemberIds.delete(memberId);
       } else {
-        updatedCubIds.add(cubId);
+        updatedMemberIds.add(memberId);
       }
 
-      return updatedCubIds;
+      return updatedMemberIds;
     });
-    this.attendanceChanges.next(this.presentCubIds());
+    this.attendanceChanges.next(this.presentMemberIds());
   }
 }

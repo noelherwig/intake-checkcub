@@ -5,10 +5,10 @@
 </p>
 
 @if (isLoading()) {
-  <hlm-spinner aria-label="Loading the cubs" class="text-2xl" />
-} @else if (members.error()) {
+  <hlm-spinner aria-label="Loading the members" class="text-2xl" />
+} @else if (memberList.error()) {
   <hlm-alert variant="destructive">
-    <h2 hlmAlertTitle>The cubs did not load. Try again later.</h2>
+    <h2 hlmAlertTitle>The members did not load. Try again later.</h2>
   </hlm-alert>
 } @else if (savedAttendance.error()) {
   <hlm-alert variant="destructive">
@@ -17,7 +17,7 @@
 } @else {
   <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
     <p aria-live="polite" class="font-medium">
-      {{ presentCubCount() }} of {{ cubs().length }} present
+      {{ presentMemberCount() }} of {{ members().length }} present
     </p>
     <p role="status" class="text-sm text-muted-foreground">
       @switch (saveStatus()) {
@@ -32,19 +32,19 @@
   </div>
 
   <ul class="flex max-w-md flex-col gap-2">
-    @for (cub of cubs(); track cub.id) {
+    @for (member of members(); track member.id) {
       <li>
         <button
           hlmToggle
           variant="outline"
           size="lg"
           class="w-full justify-between px-4 aria-pressed:border-success aria-pressed:bg-success/10 aria-pressed:hover:bg-success/15"
-          [state]="cub.isPresent ? 'on' : 'off'"
-          (stateChange)="togglePresence(cub.id)"
+          [state]="member.isPresent ? 'on' : 'off'"
+          (stateChange)="togglePresence(member.id)"
         >
-          {{ cub.name }}
+          {{ member.name }}
           <span aria-hidden="true" class="flex items-center gap-1.5">
-            @if (cub.isPresent) {
+            @if (member.isPresent) {
               <ng-icon name="lucideCheck" class="text-success" />
               Present
             } @else {
