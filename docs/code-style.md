@@ -59,9 +59,13 @@ core/shell/
 - An optional `<name>.integration.spec.ts` tests behaviour that needs the real services or a real
   browser, for example a Spartan overlay.
 - Do not test the same behaviour in both specs.
-- A component contains only small presentational logic. Put rules and calculations in plain
-  functions. This rule also applies when only the component uses the function. Review checks
-  this.
+- A component contains only small presentational logic. A `computed` signal can map, count or
+  look up its state.
+- Put logic in a plain function when it needs its own test cases. Examples are a business rule
+  and a date calculation. This rule also applies when only the component uses the function.
+- A method that only updates the state of the component can stay in the component. The unit
+  spec of the component tests each case.
+- Review checks these rules.
 
 ESLint checks the folder, the template file and the spec file (`local/component-folder`,
 `component-max-inline-declarations`).
