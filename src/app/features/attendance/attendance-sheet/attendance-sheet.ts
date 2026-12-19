@@ -68,7 +68,10 @@ export class AttendanceSheet {
     () => this.memberList.isLoading() || this.savedAttendance.isLoading(),
   );
 
-  /** The ids of the members that are present. The saved attendance gives the start value. */
+  /**
+   * The ids of the members that are present. The saved attendance gives the start value. The set
+   * can contain ids that are not on the member list. A save keeps these ids.
+   */
   private readonly presentMemberIds = linkedSignal<ReadonlySet<string>>(
     () => new Set(this.savedAttendance.value().presentMemberIds),
   );
@@ -87,8 +90,10 @@ export class AttendanceSheet {
     })),
   );
 
-  /** The number of members that are present. */
-  protected readonly presentMemberCount = computed(() => this.presentMemberIds().size);
+  /** The number of members on the member list that are present. */
+  protected readonly presentMemberCount = computed(
+    () => this.members().filter((member) => member.isPresent).length,
+  );
 
   protected togglePresence(memberId: string): void {
     this.presentMemberIds.update((presentMemberIds) => {

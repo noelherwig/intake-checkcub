@@ -83,6 +83,14 @@ describe('AttendanceSheet', () => {
       expect(screen.getByText('1 of 2 present')).toBeInTheDocument();
     });
 
+    it('should count only the saved present members that are on the member list', async () => {
+      await renderAttendanceSheet(of(MEMBERS), {
+        savedAttendance: of({ presentMemberIds: ['member-b', 'cub-1', 'cub-2', 'cub-3'] }),
+      });
+
+      expect(screen.getByText('1 of 2 present')).toBeInTheDocument();
+    });
+
     it('should show an error message when the members do not load', async () => {
       await renderAttendanceSheet(throwError(() => new Error('Server error')));
 
@@ -167,6 +175,20 @@ describe('AttendanceSheet', () => {
       expect(saveLaterSpy).toHaveBeenCalledExactlyOnceWith(
         FRIDAY_11_DECEMBER_2026,
         new Set(['member-b', 'member-a']),
+      );
+    });
+
+    it('should keep the saved ids that are not on the member list in a save', async () => {
+      const user = userEvent.setup();
+      const { saveLaterSpy } = await renderAttendanceSheet(of(MEMBERS), {
+        savedAttendance: of({ presentMemberIds: ['cub-1'] }),
+      });
+
+      await user.click(screen.getByRole('button', { name: 'Ada Example' }));
+
+      expect(saveLaterSpy).toHaveBeenCalledExactlyOnceWith(
+        FRIDAY_11_DECEMBER_2026,
+        new Set(['cub-1', 'member-a']),
       );
     });
 
