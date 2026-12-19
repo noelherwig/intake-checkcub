@@ -62,7 +62,9 @@ core/shell/
 - A component contains only small presentational logic. A `computed` signal can map, count or
   look up its state.
 - Put logic in a plain function when it needs its own test cases. Examples are a business rule,
-  a date calculation and a branch.
+  a date calculation.
+- A method that only updates the state of the component can stay in the component. The unit
+  spec of the component tests each case.
 - This rule also applies when only the component uses the function. Review checks this.
 
 ESLint checks the folder, the template file and the spec file (`local/component-folder`,
