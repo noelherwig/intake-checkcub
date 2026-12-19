@@ -15,6 +15,16 @@ const componentFolder = require('./eslint-rules/component-folder');
 const DESCRIBE_CALL = '[callee.name="describe"], [callee.object.name="describe"]';
 
 /**
+ * Blocks JavaScript private members (`#name`). The project uses the TypeScript `private` keyword.
+ * Each block that sets `no-restricted-syntax` must include this entry, because ESLint replaces
+ * the options of a rule and does not merge them.
+ */
+const NO_PRIVATE_IDENTIFIER = {
+  selector: 'PrivateIdentifier',
+  message: 'Write a `private` member, not a `#` member.',
+};
+
+/**
  * Local rule: coverage-ignore comments are not allowed.
  * Change the design of untestable code or remove it. Do not hide it from the report.
  */
@@ -268,6 +278,11 @@ module.exports = defineConfig([
     },
   },
   {
+    // Private members use the TypeScript `private` keyword. This does not apply to libs/ui.
+    files: ['src/**/*.ts', 'e2e/**/*.ts', 'mock-api/**/*.ts'],
+    rules: { 'no-restricted-syntax': ['error', NO_PRIVATE_IDENTIFIER] },
+  },
+  {
     // One function per file, named after the file, with its own spec file. No barrel files.
     files: ['src/app/**/*.ts'],
     ignores: ['**/*.spec.ts'],
@@ -366,6 +381,7 @@ module.exports = defineConfig([
       ],
       'no-restricted-syntax': [
         'error',
+        NO_PRIVATE_IDENTIFIER,
         {
           selector: 'MemberExpression[property.name="each"]',
           message: 'Write one test per case. Do not use it.each, test.each or describe.each.',
