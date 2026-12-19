@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { NOW } from '@core/clock/clock-tokens';
 import { AttendanceApi } from '@features/attendance/attendance-api';
 import { MemberApi } from '@features/attendance/member-api';
@@ -14,10 +15,10 @@ describe('Attendance', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Attendance' })).toBeInTheDocument();
   });
 
-  it('should show the attendance sheet of the latest meeting', async () => {
+  it('should show the attendance sheet of the meeting date', async () => {
     await renderAttendance();
 
-    expect(screen.getByText('Friday 11 December 2026')).toBeInTheDocument();
+    expect(screen.getByText('Friday 4 December 2026')).toBeInTheDocument();
   });
 });
 
@@ -28,7 +29,9 @@ async function renderAttendance() {
     saveAttendance: () => NEVER,
   };
   return render(Attendance, {
+    inputs: { meetingDate: new Date(2026, 11, 4) },
     providers: [
+      provideRouter([]),
       { provide: MemberApi, useValue: fakeMemberApi },
       { provide: AttendanceApi, useValue: fakeAttendanceApi },
       { provide: NOW, useValue: () => TUESDAY_15_DECEMBER_2026 },

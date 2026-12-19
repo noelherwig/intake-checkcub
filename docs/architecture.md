@@ -42,7 +42,7 @@ src/
 │   │   ├── attendance/        Attendance page (heading, AttendanceSheet)
 │   │   └── not-found/         page for the wildcard route (NotFound)
 │   └── features/
-│       └── attendance/        domain code of one area (AttendanceSheet, MemberApi, AttendanceApi)
+│       └── attendance/        domain code of one area (AttendanceSheet, AttendanceAutosave, the APIs, meetingDateResolver)
 └── testing/                   test setup and test helpers
 mock-api/                      MSW stand-in for the backend, and the build entry point (ADR-0007)
 libs/ui/                       generated Spartan helm components (@spartan-ng/helm/<name>)
@@ -134,6 +134,15 @@ A real backend replaces the mock API without changes in `src/`. See
 
 `app.routes.ts` loads each page in `pages/` lazily with `loadComponent`. The wildcard route `**`
 loads `pages/not-found`. Each route sets its own `title` from `APP_NAME` in `core/app-info.ts`.
+
+| Route                     | Behaviour                                                                                   |
+| ------------------------- | ------------------------------------------------------------------------------------------- |
+| `''`                      | Redirects to `attendance/latest`                                                            |
+| `attendance/:meetingDate` | Loads the attendance page. `meetingDateResolver` gives the date to the `meetingDate` input. |
+| `**`                      | Loads the not-found page                                                                    |
+
+`meetingDateResolver` redirects each date that is not a meeting date to the latest meeting. See
+[ADR-0011](./adr/0011-put-the-meeting-date-in-the-url.md).
 
 ### Add a page
 

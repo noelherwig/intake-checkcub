@@ -1,0 +1,19 @@
+<nav aria-label="Meetings" class="flex max-w-md justify-between gap-2">
+  <a hlmBtn variant="outline" [routerLink]="previousMeetingPath()">
+    <ng-icon name="lucideChevronLeft" />
+    Previous meeting
+  </a>
+  <!-- HTML cannot disable a link, so this link without a target sets its role and aria-disabled.
+       The disabled input of hlmBtn gives the disabled style. -->
+  @if (isLatestMeeting()) {
+    <a hlmBtn variant="outline" role="link" aria-disabled="true" disabled>
+      Next meeting
+      <ng-icon name="lucideChevronRight" />
+    </a>
+  } @else {
+    <a hlmBtn variant="outline" [routerLink]="nextMeetingPath()">
+      Next meeting
+      <ng-icon name="lucideChevronRight" />
+    </a>
+  }
+</nav>

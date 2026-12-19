@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, linkedSignal } from '@angular/core';
-import { rxResource, toSignal } from '@angular/core/rxjs-interop';
+import { Component, computed, inject, input, linkedSignal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck } from '@ng-icons/lucide';
 import { NOW } from '@core/clock/clock-tokens';
@@ -8,45 +8,21 @@ import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmToggleImports } from '@spartan-ng/helm/toggle';
-import {
-  catchError,
-  concatMap,
-  debounceTime,
-  map,
-  merge,
-  type Observable,
-  of,
-  startWith,
-  Subject,
-} from 'rxjs';
 import { AttendanceApi } from '../attendance-api';
+import { AttendanceAutosave } from '../attendance-autosave';
 import { type Attendance } from '../attendance';
 import { getLatestMeetingDate } from '../get-latest-meeting-date';
+import { MEETING_WEEKDAY } from '../meeting-weekday';
 import { MemberApi } from '../member-api';
-import { WEEKDAY } from '../weekday';
-
-/**
- * The weekday of the group meeting: Friday (ADR-0001). Change only this value when the group
- * meets on a different day.
- */
-const MEETING_WEEKDAY = WEEKDAY.friday;
-
-/**
- * The pause without taps, in milliseconds, before the sheet saves the attendance (ADR-0003). A
- * test with a real roll call decides the final value. Change only this value.
- */
-const AUTOSAVE_DELAY_MS = 1500;
+import { MeetingNavigation } from './meeting-navigation/meeting-navigation';
 
 /** The attendance of a meeting that has no saved attendance yet. */
 const NO_SAVED_ATTENDANCE: Attendance = { presentMemberIds: [] };
 
-/** The status of the autosave. The sheet shows no status before the first save. */
-type SaveStatus = 'idle' | 'saving' | 'saved' | 'failed';
-
 /**
- * The attendance sheet of the latest meeting. A leader marks each member as present or absent. The
- * sheet loads the saved attendance. After a pause without taps, it saves the full attendance
- * (ADR-0003). After a failed save, the leader can try again.
+ * The attendance sheet of one meeting. A leader marks each member as present or absent. The sheet
+ * loads the saved attendance, and `AttendanceAutosave` saves each change (ADR-0003). After a
+ * failed save, the leader can try again. The links of the sheet open the other meetings.
  */
 @Component({
   selector: 'app-attendance-sheet',
@@ -57,17 +33,22 @@ type SaveStatus = 'idle' | 'saving' | 'saved' | 'failed';
     HlmButtonImports,
     HlmSpinnerImports,
     HlmToggleImports,
+    MeetingNavigation,
   ],
-  providers: [provideIcons({ lucideCheck })],
+  providers: [AttendanceAutosave, provideIcons({ lucideCheck })],
   templateUrl: './attendance-sheet.html',
   host: { class: 'flex flex-col gap-6' },
 })
 export class AttendanceSheet {
   private readonly memberApi = inject(MemberApi);
   private readonly attendanceApi = inject(AttendanceApi);
+  private readonly autosave = inject(AttendanceAutosave);
 
-  /** The date of the latest meeting. The sheet shows and changes the attendance of this date. */
-  protected readonly meetingDate = getLatestMeetingDate(inject(NOW)(), MEETING_WEEKDAY);
+  /** The date of the meeting. The sheet shows and changes the attendance of this date. */
+  readonly meetingDate = input.required<Date>();
+
+  /** The date of the latest meeting. The app has no meetings in the future. */
+  protected readonly latestMeetingDate = getLatestMeetingDate(inject(NOW)(), MEETING_WEEKDAY);
 
   /** The members, with the loading and error state. Each new sheet loads them again. */
   protected readonly memberList = rxResource({
@@ -77,7 +58,8 @@ export class AttendanceSheet {
 
   /** The saved attendance of the meeting, with the loading and error state. */
   protected readonly savedAttendance = rxResource({
-    stream: () => this.attendanceApi.getAttendance(this.meetingDate),
+    params: () => this.meetingDate(),
+    stream: ({ params: meetingDate }) => this.attendanceApi.getAttendance(meetingDate),
     defaultValue: NO_SAVED_ATTENDANCE,
   });
 
@@ -91,31 +73,8 @@ export class AttendanceSheet {
     () => new Set(this.savedAttendance.value().presentMemberIds),
   );
 
-  /** Each change of the attendance. The autosave waits for a pause in these changes. */
-  private readonly attendanceChanges = new Subject<ReadonlySet<string>>();
-
-  /** Each "Try again" after a failed save. A retry saves at once, without the pause. */
-  private readonly retries = new Subject<void>();
-
-  /**
-   * The status of the autosave. Each save sends the full attendance. `concatMap` keeps the saves
-   * in order, so the last save wins.
-   */
-  protected readonly saveStatus = toSignal(
-    merge(
-      this.attendanceChanges.pipe(debounceTime(AUTOSAVE_DELAY_MS)),
-      this.retries.pipe(map(() => this.presentMemberIds())),
-    ).pipe(
-      concatMap((presentMemberIds) =>
-        toSaveStatus(
-          this.attendanceApi.saveAttendance(this.meetingDate, {
-            presentMemberIds: [...presentMemberIds],
-          }),
-        ),
-      ),
-    ),
-    { initialValue: 'idle' },
-  );
+  /** The status of the autosave for this meeting. */
+  protected readonly saveStatus = computed(() => this.autosave.getSaveStatus(this.meetingDate()));
 
   /** True after a failed save. The sheet then shows the "Try again" button. */
   protected readonly isSaveFailed = computed(() => this.saveStatus() === 'failed');
@@ -143,19 +102,10 @@ export class AttendanceSheet {
 
       return updatedMemberIds;
     });
-    this.attendanceChanges.next(this.presentMemberIds());
+    this.autosave.saveLater(this.meetingDate(), this.presentMemberIds());
   }
 
   protected retrySave(): void {
-    this.retries.next();
+    this.autosave.retry();
   }
-}
-
-// A failed save gives `failed` and completes, so the autosave can start a new save after it.
-function toSaveStatus(saveRequest: Observable<unknown>): Observable<SaveStatus> {
-  return saveRequest.pipe(
-    map((): SaveStatus => 'saved'),
-    catchError(() => of<SaveStatus>('failed')),
-    startWith<SaveStatus>('saving'),
-  );
 }

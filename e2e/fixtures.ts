@@ -4,7 +4,10 @@ import { expect, type Page } from '@playwright/test';
 import { createBdd, test as base } from 'playwright-bdd';
 
 interface Fixtures {
-  /** Runs an axe scan on the current page and fails on serious or critical violations. */
+  /**
+   * Runs an axe scan on the current page after the CSS transitions end. It fails on serious or
+   * critical violations.
+   */
   expectAccessible: (page?: Page) => Promise<void>;
   /**
    * Controls the API responses of the scenario. It starts without handlers. Each step adds its
@@ -25,6 +28,11 @@ export const test = base.extend<Fixtures>({
   ],
   expectAccessible: async ({ page }, use) => {
     await use(async (target = page) => {
+      // A CSS transition, for example after a theme change, gives colors between the two themes.
+      // The scan waits until each transition ends, so axe checks the final colors.
+      await target.waitForFunction(() =>
+        document.getAnimations().every((animation) => animation.playState !== 'running'),
+      );
       const axeResults = await new AxeBuilder({ page: target })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
         .analyze();

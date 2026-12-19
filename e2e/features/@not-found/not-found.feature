@@ -9,6 +9,5 @@ Feature: Not-found page
   Scenario: The back link opens the home page
     Given I open the page "/does-not-exist"
     When I follow the link "Back to home"
-    Then I am on the page "/"
-    And the main heading is "Attendance"
+    Then the main heading is "Attendance"
     And the page has no accessibility violations

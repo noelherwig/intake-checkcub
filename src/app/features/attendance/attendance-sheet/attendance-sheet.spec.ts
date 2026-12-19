@@ -1,9 +1,12 @@
+import { type ComponentFixture } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { NOW } from '@core/clock/clock-tokens';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { NEVER, type Observable, of, Subject, throwError } from 'rxjs';
+import { NEVER, type Observable, of, throwError } from 'rxjs';
 import { AttendanceSheet } from './attendance-sheet';
 import { AttendanceApi } from '../attendance-api';
+import { AttendanceAutosave, type SaveStatus } from '../attendance-autosave';
 import { type Attendance } from '../attendance';
 import { MemberApi } from '../member-api';
 import { type Member } from '../member';
@@ -17,26 +20,42 @@ const TUESDAY_15_DECEMBER_2026 = new Date(2026, 11, 15, 19, 30);
 
 const FRIDAY_11_DECEMBER_2026 = new Date(2026, 11, 11);
 
-const NO_SAVED_ATTENDANCE: Attendance = { presentMemberIds: [] };
+const FRIDAY_4_DECEMBER_2026 = new Date(2026, 11, 4);
 
-const FAILED_SAVE_RESULT = throwError(() => new Error('The save failed'));
+const NO_SAVED_ATTENDANCE: Attendance = { presentMemberIds: [] };
 
 describe('AttendanceSheet', () => {
   describe('Meeting date', () => {
-    it('should show the date of the latest Friday', async () => {
-      await renderAttendanceSheet(of(MEMBERS));
+    it('should show the date of the meeting', async () => {
+      await renderAttendanceSheet(of(MEMBERS), { meetingDate: FRIDAY_4_DECEMBER_2026 });
 
-      expect(screen.getByText('Friday 11 December 2026')).toBeInTheDocument();
+      expect(screen.getByText('Friday 4 December 2026')).toBeInTheDocument();
     });
 
-    it('should show the date of the latest Friday while the members load', async () => {
+    it('should show the date of the meeting while the members load', async () => {
       await renderAttendanceSheet(NEVER);
 
       expect(screen.getByText('Friday 11 December 2026')).toBeInTheDocument();
     });
   });
 
+  describe('Meeting links', () => {
+    it('should show the links to the other meetings', async () => {
+      await renderAttendanceSheet(of(MEMBERS));
+
+      expect(screen.getByRole('navigation', { name: 'Meetings' })).toBeInTheDocument();
+    });
+  });
+
   describe('Loading', () => {
+    it('should load the saved attendance of the meeting date', async () => {
+      const { getAttendanceSpy } = await renderAttendanceSheet(of(MEMBERS), {
+        meetingDate: FRIDAY_4_DECEMBER_2026,
+      });
+
+      expect(getAttendanceSpy).toHaveBeenCalledExactlyOnceWith(FRIDAY_4_DECEMBER_2026);
+    });
+
     it('should show a loading status while the members load', async () => {
       await renderAttendanceSheet(NEVER);
 
@@ -137,168 +156,100 @@ describe('AttendanceSheet', () => {
   });
 
   describe('Autosave', () => {
-    afterEach(() => {
-      vi.useRealTimers();
-    });
-
-    it('should not show a save status before the first tap', async () => {
-      await renderAttendanceSheet(of(MEMBERS));
-
-      expect(screen.queryByText('Saved')).not.toBeInTheDocument();
-      expect(screen.queryByText('Saving…')).not.toBeInTheDocument();
-    });
-
-    it('should not save the attendance directly after a tap', async () => {
-      const user = setUpUserWithFakeTimers();
-      const { saveAttendanceSpy } = await renderAttendanceSheet(of(MEMBERS));
-
-      await user.click(screen.getByRole('button', { name: 'Ada Example' }));
-
-      expect(saveAttendanceSpy).not.toHaveBeenCalled();
-    });
-
-    it('should save the full attendance after the pause', async () => {
-      const user = setUpUserWithFakeTimers();
-      const { fixture, saveAttendanceSpy } = await renderAttendanceSheet(of(MEMBERS), {
+    it('should give each tap to the autosave with the meeting date', async () => {
+      const user = userEvent.setup();
+      const { saveLaterSpy } = await renderAttendanceSheet(of(MEMBERS), {
         savedAttendance: of({ presentMemberIds: ['member-b'] }),
       });
 
       await user.click(screen.getByRole('button', { name: 'Ada Example' }));
-      await waitForAutosave(fixture);
 
-      expect(saveAttendanceSpy).toHaveBeenCalledExactlyOnceWith(FRIDAY_11_DECEMBER_2026, {
-        presentMemberIds: ['member-b', 'member-a'],
-      });
+      expect(saveLaterSpy).toHaveBeenCalledExactlyOnceWith(
+        FRIDAY_11_DECEMBER_2026,
+        new Set(['member-b', 'member-a']),
+      );
     });
 
-    it('should save one time after fast taps', async () => {
-      const user = setUpUserWithFakeTimers();
-      const { fixture, saveAttendanceSpy } = await renderAttendanceSheet(of(MEMBERS));
+    it('should not show a save status before the first save', async () => {
+      await renderAttendanceSheet(of(MEMBERS));
 
-      await user.click(screen.getByRole('button', { name: 'Ada Example' }));
-      await user.click(screen.getByRole('button', { name: 'Ben Example' }));
-      await user.click(screen.getByRole('button', { name: 'Ada Example' }));
-      await waitForAutosave(fixture);
-
-      expect(saveAttendanceSpy).toHaveBeenCalledExactlyOnceWith(FRIDAY_11_DECEMBER_2026, {
-        presentMemberIds: ['member-b'],
-      });
+      expect(screen.getByRole('status')).toHaveTextContent('');
     });
 
     it('should show that the app saves the attendance while the save runs', async () => {
-      const user = setUpUserWithFakeTimers();
-      const { fixture } = await renderAttendanceSheet(of(MEMBERS), { saveResult: NEVER });
+      await renderAttendanceSheet(of(MEMBERS), { saveStatus: 'saving' });
 
-      await user.click(screen.getByRole('button', { name: 'Ada Example' }));
-      await waitForAutosave(fixture);
-
-      expect(screen.getByText('Saving…')).toBeInTheDocument();
+      expect(screen.getByRole('status')).toHaveTextContent('Saving…');
     });
 
     it('should show that the attendance is saved after the save', async () => {
-      const user = setUpUserWithFakeTimers();
-      const saveResult = new Subject<null>();
-      const { fixture } = await renderAttendanceSheet(of(MEMBERS), { saveResult });
-      await user.click(screen.getByRole('button', { name: 'Ada Example' }));
-      await waitForAutosave(fixture);
+      await renderAttendanceSheet(of(MEMBERS), { saveStatus: 'saved' });
 
-      saveResult.next(null);
-      saveResult.complete();
-      fixture.detectChanges();
-
-      expect(screen.getByText('Saved')).toBeInTheDocument();
-      expect(screen.queryByText('Saving…')).not.toBeInTheDocument();
+      expect(screen.getByRole('status')).toHaveTextContent('Saved');
     });
   });
 
   describe('Failed save', () => {
-    afterEach(() => {
-      vi.useRealTimers();
-    });
-
-    it('should show that the save failed when the API returns an error', async () => {
-      const user = setUpUserWithFakeTimers();
-      const { fixture } = await renderAttendanceSheet(of(MEMBERS), {
-        saveResult: FAILED_SAVE_RESULT,
-      });
-
-      await user.click(screen.getByRole('button', { name: 'Ada Example' }));
-      await waitForAutosave(fixture);
+    it('should show that the save failed', async () => {
+      await renderAttendanceSheet(of(MEMBERS), { saveStatus: 'failed' });
 
       expect(screen.getByRole('status')).toHaveTextContent('Save failed, try again');
     });
 
     it('should not show a try again button after a successful save', async () => {
-      const user = setUpUserWithFakeTimers();
-      const { fixture } = await renderAttendanceSheet(of(MEMBERS));
-
-      await user.click(screen.getByRole('button', { name: 'Ada Example' }));
-      await waitForAutosave(fixture);
+      await renderAttendanceSheet(of(MEMBERS), { saveStatus: 'saved' });
 
       expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
     });
 
-    it('should show a try again button after a failed save', async () => {
-      const user = setUpUserWithFakeTimers();
-      const { fixture } = await renderAttendanceSheet(of(MEMBERS), {
-        saveResult: FAILED_SAVE_RESULT,
-      });
-
-      await user.click(screen.getByRole('button', { name: 'Ada Example' }));
-      await waitForAutosave(fixture);
-
-      expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
-    });
-
-    it('should save the full attendance again without the pause after try again', async () => {
-      const user = setUpUserWithFakeTimers();
-      const { fixture, saveAttendanceSpy } = await renderAttendanceSheet(of(MEMBERS), {
-        saveResult: FAILED_SAVE_RESULT,
-      });
-      await user.click(screen.getByRole('button', { name: 'Ada Example' }));
-      await waitForAutosave(fixture);
-      saveAttendanceSpy.mockReturnValue(of(null));
+    it('should ask the autosave to try again after try again', async () => {
+      const user = userEvent.setup();
+      const { retrySpy } = await renderAttendanceSheet(of(MEMBERS), { saveStatus: 'failed' });
 
       await user.click(screen.getByRole('button', { name: 'Try again' }));
 
-      expect(saveAttendanceSpy).toHaveBeenCalledTimes(2);
-      expect(saveAttendanceSpy).toHaveBeenLastCalledWith(FRIDAY_11_DECEMBER_2026, {
-        presentMemberIds: ['member-a'],
+      expect(retrySpy).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe('Meeting change', () => {
+    it('should load the saved attendance of the new meeting date', async () => {
+      const { fixture, getAttendanceSpy } = await renderAttendanceSheet(of(MEMBERS), {
+        savedAttendance: of({ presentMemberIds: ['member-a'] }),
       });
+      getAttendanceSpy.mockReturnValue(of({ presentMemberIds: ['member-b'] }));
+
+      changeMeetingDate(fixture, FRIDAY_4_DECEMBER_2026);
+
+      expect(getAttendanceSpy).toHaveBeenLastCalledWith(FRIDAY_4_DECEMBER_2026);
+      expect(screen.getByText('Friday 4 December 2026')).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: 'Ada Example', pressed: false }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: 'Ben Example', pressed: true }),
+      ).toBeInTheDocument();
     });
 
-    it('should show that the attendance is saved after a successful retry', async () => {
-      const user = setUpUserWithFakeTimers();
-      const { fixture, saveAttendanceSpy } = await renderAttendanceSheet(of(MEMBERS), {
-        saveResult: FAILED_SAVE_RESULT,
-      });
-      await user.click(screen.getByRole('button', { name: 'Ada Example' }));
-      await waitForAutosave(fixture);
-      saveAttendanceSpy.mockReturnValue(of(null));
-
-      await user.click(screen.getByRole('button', { name: 'Try again' }));
-      fixture.detectChanges();
-
-      expect(screen.getByRole('status')).toHaveTextContent('Saved');
-      expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
-    });
-
-    it('should save the full attendance after a new tap that follows a failed save', async () => {
-      const user = setUpUserWithFakeTimers();
-      const { fixture, saveAttendanceSpy } = await renderAttendanceSheet(of(MEMBERS), {
-        saveResult: FAILED_SAVE_RESULT,
-      });
-      await user.click(screen.getByRole('button', { name: 'Ada Example' }));
-      await waitForAutosave(fixture);
-      saveAttendanceSpy.mockReturnValue(of(null));
+    it('should give a tap of the new meeting to the autosave with the new meeting date', async () => {
+      const user = userEvent.setup();
+      const { fixture, saveLaterSpy } = await renderAttendanceSheet(of(MEMBERS));
+      changeMeetingDate(fixture, FRIDAY_4_DECEMBER_2026);
 
       await user.click(screen.getByRole('button', { name: 'Ben Example' }));
-      await waitForAutosave(fixture);
 
-      expect(saveAttendanceSpy).toHaveBeenLastCalledWith(FRIDAY_11_DECEMBER_2026, {
-        presentMemberIds: ['member-a', 'member-b'],
-      });
-      expect(screen.getByRole('status')).toHaveTextContent('Saved');
+      expect(saveLaterSpy).toHaveBeenCalledExactlyOnceWith(
+        FRIDAY_4_DECEMBER_2026,
+        new Set(['member-b']),
+      );
+    });
+
+    it('should show the save status of the new meeting date', async () => {
+      const { fixture, getSaveStatusSpy } = await renderAttendanceSheet(of(MEMBERS));
+
+      changeMeetingDate(fixture, FRIDAY_4_DECEMBER_2026);
+
+      expect(getSaveStatusSpy).toHaveBeenLastCalledWith(FRIDAY_4_DECEMBER_2026);
     });
   });
 });
@@ -306,32 +257,42 @@ describe('AttendanceSheet', () => {
 async function renderAttendanceSheet(
   members: Observable<Member[]>,
   {
+    meetingDate = FRIDAY_11_DECEMBER_2026,
     savedAttendance = of(NO_SAVED_ATTENDANCE),
-    saveResult = of(null),
-  }: { savedAttendance?: Observable<Attendance>; saveResult?: Observable<null> } = {},
+    saveStatus = 'idle',
+  }: {
+    meetingDate?: Date;
+    savedAttendance?: Observable<Attendance>;
+    saveStatus?: SaveStatus;
+  } = {},
 ) {
   const fakeMemberApi: Pick<MemberApi, 'getMembers'> = { getMembers: () => members };
-  const saveAttendanceSpy = vi.fn<AttendanceApi['saveAttendance']>(() => saveResult);
-  const fakeAttendanceApi: Pick<AttendanceApi, 'getAttendance' | 'saveAttendance'> = {
-    getAttendance: () => savedAttendance,
-    saveAttendance: saveAttendanceSpy,
+  const getAttendanceSpy = vi.fn<AttendanceApi['getAttendance']>(() => savedAttendance);
+  const fakeAttendanceApi: Pick<AttendanceApi, 'getAttendance'> = {
+    getAttendance: getAttendanceSpy,
+  };
+  const getSaveStatusSpy = vi.fn<AttendanceAutosave['getSaveStatus']>(() => saveStatus);
+  const saveLaterSpy = vi.fn<AttendanceAutosave['saveLater']>();
+  const retrySpy = vi.fn<AttendanceAutosave['retry']>();
+  const fakeAutosave: Pick<AttendanceAutosave, 'getSaveStatus' | 'saveLater' | 'retry'> = {
+    getSaveStatus: getSaveStatusSpy,
+    saveLater: saveLaterSpy,
+    retry: retrySpy,
   };
   const renderResult = await render(AttendanceSheet, {
+    inputs: { meetingDate },
     providers: [
+      provideRouter([]),
       { provide: MemberApi, useValue: fakeMemberApi },
       { provide: AttendanceApi, useValue: fakeAttendanceApi },
       { provide: NOW, useValue: () => TUESDAY_15_DECEMBER_2026 },
     ],
+    componentProviders: [{ provide: AttendanceAutosave, useValue: fakeAutosave }],
   });
-  return { ...renderResult, saveAttendanceSpy };
+  return { ...renderResult, getAttendanceSpy, getSaveStatusSpy, saveLaterSpy, retrySpy };
 }
 
-function setUpUserWithFakeTimers() {
-  vi.useFakeTimers();
-  return userEvent.setup({ advanceTimers: (delay) => vi.advanceTimersByTime(delay) });
-}
-
-async function waitForAutosave(fixture: { detectChanges: () => void }) {
-  await vi.runOnlyPendingTimersAsync();
+function changeMeetingDate(fixture: ComponentFixture<AttendanceSheet>, meetingDate: Date) {
+  fixture.componentRef.setInput('meetingDate', meetingDate);
   fixture.detectChanges();
 }

@@ -1,6 +1,8 @@
+<app-meeting-navigation [meetingDate]="meetingDate()" [latestMeetingDate]="latestMeetingDate" />
+
 <p class="text-muted-foreground">
-  <time [attr.datetime]="meetingDate | date: 'yyyy-MM-dd'">{{
-    meetingDate | date: 'EEEE d MMMM y'
+  <time [attr.datetime]="meetingDate() | date: 'yyyy-MM-dd'">{{
+    meetingDate() | date: 'EEEE d MMMM y'
   }}</time>
 </p>
 
