@@ -75,6 +75,11 @@ Unit and integration tests use the arrange-act-assert layout:
 - Put one empty line between the blocks. Do not label the blocks with comments.
 - Write one case in each `it`. Do not use `it.each`, `test.each` or `describe.each`.
 - Put related cases in one `describe`.
+- Give the top-level `describe` the name of the code under test: `AttendanceSheet`,
+  `getLatestMeetingDate`.
+- Name a nested `describe` after a behaviour, not after a method: `Failed save`, not
+  `retrySave`. A test checks what the user sees, so a rename of a method does not change it.
+- Start the name of a nested `describe` with a capital letter: `Autosave`, not `autosave`.
 - Put one empty line between tests.
 - Do not restore spies in a test. Vitest restores each `vi.spyOn()` spy after each test.
 
@@ -103,7 +108,7 @@ it('should apply and store an explicit preference', () => {
 });
 ```
 
-ESLint checks the test names, `.each`, the block labels, the empty lines around tests and before
+ESLint checks the test names, the capital letter of a nested `describe`, `.each`, the block labels, the empty lines around tests and before
 the assert block, and the order in the file. Review checks the empty line between arrange and act.
 
 ## Coverage

@@ -280,13 +280,13 @@ module.exports = defineConfig([
       '@typescript-eslint/naming-convention': [
         'error',
         {
-          // Generic names, and event names such as onClick or handleSave. A name tells the result of
-          // the code, not the event.
+          // Generic names, event names such as onClick or handleSave, and a $ suffix. A name tells
+          // the result of the code, not the event or the type.
           selector: ['variable', 'parameter', 'classProperty', 'function', 'classMethod'],
           format: null,
           custom: {
             regex:
-              '^((result|results|data|value|values|item|items|temp|tmp|obj|res|ret|val|info|flag|isValid|[a-z])|(on|handle)[A-Z]\\w*)$',
+              '^((result|results|data|value|values|item|items|temp|tmp|obj|res|ret|val|info|flag|isValid|[a-z])|(on|handle)[A-Z]\\w*|.+\\$)$',
             match: false,
           },
         },
@@ -296,6 +296,13 @@ module.exports = defineConfig([
           format: ['PascalCase'],
           prefix: ['is', 'has', 'should', 'can'],
           leadingUnderscore: 'allow',
+          custom: { regex: '\\$$', match: false },
+        },
+        {
+          // No $ suffix, also not for an observable. The name says what the code gives.
+          selector: ['objectLiteralProperty', 'typeProperty'],
+          format: null,
+          custom: { regex: '\\$$', match: false },
         },
         {
           // Angular's ErrorHandler interface requires the name handleError.
@@ -304,10 +311,11 @@ module.exports = defineConfig([
           format: null,
         },
         {
-          // Destructured names come from the API that gives them.
+          // Destructured names come from the API that gives them. They also get no $ suffix.
           selector: ['variable', 'parameter'],
           modifiers: ['destructured'],
           format: null,
+          custom: { regex: '\\$$', match: false },
         },
       ],
     },
@@ -434,6 +442,12 @@ module.exports = defineConfig([
       'no-restricted-syntax': [
         'error',
         NO_PRIVATE_IDENTIFIER,
+        {
+          // The top-level describe has the name of the code under test, for example getLatestMeetingDate.
+          // A nested describe names a behaviour and starts with a capital letter.
+          selector: `:matches(${DESCRIBE_CALL}) :matches(${DESCRIBE_CALL}) > Literal.arguments:first-child[value=/^[^A-Z]/]`,
+          message: 'Start the name of a nested describe with a capital letter: "Failed save".',
+        },
         {
           selector: 'MemberExpression[property.name="each"]',
           message: 'Write one test per case. Do not use it.each, test.each or describe.each.',
