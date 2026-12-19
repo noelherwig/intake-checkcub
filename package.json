@@ -1,6 +1,6 @@
 {
   "name": "intake-checkcub",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Angular + Spartan NG scaffold for proof-of-concept apps, deployed to GitHub Pages.",
   "license": "MIT",
   "private": true,
