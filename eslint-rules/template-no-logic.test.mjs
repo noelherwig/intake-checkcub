@@ -13,13 +13,13 @@ const ruleTester = new RuleTester({ languageOptions: { parser: templateParser } 
 
 ruleTester.run('template-no-logic', rule, {
   valid: [
-    { name: 'a signal read', code: '<p>{{ cubs().length }} cubs</p>' },
-    { name: 'a signal read on a property', code: '@if (members.isLoading()) {<p>Loading</p>}' },
+    { name: 'a signal read', code: '<p>{{ members().length }} members</p>' },
+    { name: 'a signal read on a property', code: '@if (memberList.isLoading()) {<p>Loading</p>}' },
     { name: 'a safe signal read', code: '<p>{{ user?.name() }}</p>' },
     { name: 'a pipe with an argument', code: "<p>{{ meetingDate | date: 'EEEE' }}</p>" },
     {
       name: 'an event binding with an argument',
-      code: '<button (click)="togglePresence(cub.id)">Tap</button>',
+      code: '<button (click)="togglePresence(member.id)">Tap</button>',
     },
     {
       name: 'an output binding with $event',
@@ -33,7 +33,7 @@ ruleTester.run('template-no-logic', rule, {
   invalid: [
     {
       name: 'a method call with an argument on a signal',
-      code: '<p>{{ presentCubIds().has(cubId) }}</p>',
+      code: '<p>{{ presentMemberIds().has(memberId) }}</p>',
       errors: [{ messageId: 'callWithArguments' }],
     },
     {
@@ -43,17 +43,17 @@ ruleTester.run('template-no-logic', rule, {
     },
     {
       name: 'a call with an argument in a property binding',
-      code: '<button [disabled]="isLocked(cub)"></button>',
+      code: '<button [disabled]="isLocked(member)"></button>',
       errors: [{ messageId: 'callWithArguments' }],
     },
     {
       name: 'a call with an argument in a control flow block',
-      code: '@if (hasCub(cubId)) {<p>Yes</p>}',
+      code: '@if (hasMember(memberId)) {<p>Yes</p>}',
       errors: [{ messageId: 'callWithArguments' }],
     },
     {
       name: 'a method call without arguments on the result of a call',
-      code: '<p>{{ presentCubIds().values() }}</p>',
+      code: '<p>{{ presentMemberIds().values() }}</p>',
       errors: [{ messageId: 'chainedCall' }],
     },
   ],
