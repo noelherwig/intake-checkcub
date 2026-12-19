@@ -32,6 +32,8 @@ This file contains the rules for the code in `src/`. The process rules are in
 - A type file has the name of its type: `theme-preference.ts` exports `ThemePreference`.
 - A type file with related types has the name of their common topic: `member.ts`.
 - A type file exports only types. Do not use a type suffix such as `.types.ts`.
+- A constant file can also export the type that comes from the constant: `weekday.ts` exports
+  `WEEKDAY` and `Weekday`.
 - Do not write barrel files (`index.ts`, `export … from`).
 
 The local ESLint rule `local/one-function-per-file` checks the function files, the spec files and
