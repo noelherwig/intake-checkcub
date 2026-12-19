@@ -16,7 +16,9 @@ export class AttendanceApi {
    * @returns The attendance of the meeting. The API sends an empty list when nothing is saved.
    */
   getAttendance(meetingDate: Date): Observable<Attendance> {
-    return this.http.get<Attendance>(toAttendanceUrl(meetingDate));
+    return this.http.get<Attendance>(
+      `api/attendance/${formatDate(meetingDate, 'yyyy-MM-dd', 'en-US')}`,
+    );
   }
 
   /**
@@ -28,10 +30,9 @@ export class AttendanceApi {
    * @returns An observable that completes when the API has saved the attendance.
    */
   saveAttendance(meetingDate: Date, attendance: Attendance): Observable<null> {
-    return this.http.put<null>(toAttendanceUrl(meetingDate), attendance);
+    return this.http.put<null>(
+      `api/attendance/${formatDate(meetingDate, 'yyyy-MM-dd', 'en-US')}`,
+      attendance,
+    );
   }
-}
-
-function toAttendanceUrl(meetingDate: Date): string {
-  return `api/attendance/${formatDate(meetingDate, 'yyyy-MM-dd', 'en-US')}`;
 }
