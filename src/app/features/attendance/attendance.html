@@ -1,5 +1,12 @@
 <section class="flex flex-col gap-6">
-  <h1 class="text-3xl font-bold tracking-tight">Attendance</h1>
+  <div class="flex flex-col gap-1">
+    <h1 class="text-3xl font-bold tracking-tight">Attendance</h1>
+    <p class="text-muted-foreground">
+      <time [attr.datetime]="meetingDate | date: 'yyyy-MM-dd'">{{
+        meetingDate | date: 'EEEE d MMMM y'
+      }}</time>
+    </p>
+  </div>
 
   @if (members.isLoading()) {
     <hlm-spinner aria-label="Loading the cubs" class="text-2xl" />
@@ -8,12 +15,26 @@
       <h2 hlmAlertTitle>The cubs did not load. Try again later.</h2>
     </hlm-alert>
   } @else {
-    <ul hlmItemGroup class="max-w-md gap-2">
+    <p aria-live="polite" class="font-medium">
+      {{ presentCubIds().size }} of {{ members.value().length }} present
+    </p>
+
+    <ul class="flex max-w-md flex-col gap-2">
       @for (member of members.value(); track member.id) {
-        <li hlmItem variant="outline" size="sm">
-          <div hlmItemContent>
-            <span hlmItemTitle>{{ member.name }}</span>
-          </div>
+        <li>
+          <button
+            hlmToggle
+            variant="outline"
+            size="lg"
+            class="w-full justify-between px-4"
+            [state]="presentCubIds().has(member.id) ? 'on' : 'off'"
+            (stateChange)="setPresence(member.id, $event === 'on')"
+          >
+            {{ member.name }}
+            <span aria-hidden="true">{{
+              presentCubIds().has(member.id) ? 'Present' : 'Absent'
+            }}</span>
+          </button>
         </li>
       }
     </ul>
