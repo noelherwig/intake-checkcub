@@ -20,6 +20,7 @@ app is in [docs/architecture.md](docs/architecture.md). The e2e rules are in
 - [JSDoc](#jsdoc)
 - [Prohibited code](#prohibited-code)
 - [Tests](#tests)
+- [Find elements](#find-elements)
 - [Test layout](#test-layout)
 - [Coverage](#coverage)
 - [Writing rules](#writing-rules)
@@ -245,8 +246,33 @@ ESLint (`eslint-plugin-jsdoc`) checks this. The fixer of ESLint does not add emp
 - Name a test double after its role. A fake gives working behaviour or fixed values:
   `fakeStorage`. A spy or a mock checks calls: `consoleErrorSpy`.
 - Call the MSW stand-in for the backend the mock API: `mock-api/`.
-- Find elements by role and accessible name. Do not use CSS selectors.
+- Find elements in the order of [Find elements](#find-elements). Do not use CSS selectors.
 - Follow the e2e rules in [e2e/CLAUDE.md](e2e/CLAUDE.md).
+
+## Find elements
+
+Find each element the way a user finds it. Use the first query in this table that works. Testing
+Library and Playwright recommend the same order.
+
+| Order | Testing Library (unit, integration) | Playwright (e2e)             | Use it for                            |
+| ----- | ----------------------------------- | ---------------------------- | ------------------------------------- |
+| 1     | `getByRole`                         | `getByRole`                  | Each element with a role and a name   |
+| 2     | `getByLabelText`                    | `getByLabel`                 | A form field                          |
+| 3     | `getByPlaceholderText`              | `getByPlaceholder`           | A form field without a label          |
+| 4     | `getByText`                         | `getByText`                  | Text that has no role                 |
+| 5     | `getByAltText`, `getByTitle`        | `getByAltText`, `getByTitle` | An image or an element with a `title` |
+| 6     | `getByTestId`                       | `getByTestId`                | Only when no query above works        |
+
+- A query by role also checks accessibility. When a screen reader cannot find an element, the
+  test also fails.
+- A test ID adds markup that only tests use. A test ID also passes when the element is not
+  accessible.
+- When a test needs a test ID, first try to make the element accessible.
+- Review checks this order. ESLint cannot check it, because a test ID is correct in some cases.
+
+Sources: the
+[Testing Library query priority](https://testing-library.com/docs/queries/about#priority) and the
+[Playwright best practices](https://playwright.dev/docs/best-practices#use-locators).
 
 ## Test layout
 
