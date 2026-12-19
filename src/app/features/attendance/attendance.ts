@@ -1,6 +1,8 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideCheck } from '@ng-icons/lucide';
 import { NOW } from '@core/clock/clock-tokens';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
@@ -15,7 +17,8 @@ import { MemberApi } from './member-api';
  */
 @Component({
   selector: 'app-attendance',
-  imports: [DatePipe, HlmAlertImports, HlmSpinnerImports, HlmToggleImports],
+  imports: [DatePipe, NgIcon, HlmAlertImports, HlmSpinnerImports, HlmToggleImports],
+  providers: [provideIcons({ lucideCheck })],
   templateUrl: './attendance.html',
 })
 export class Attendance {

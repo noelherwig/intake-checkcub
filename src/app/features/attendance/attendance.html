@@ -26,12 +26,19 @@
             hlmToggle
             variant="outline"
             size="lg"
-            class="w-full justify-between px-4"
+            class="w-full justify-between px-4 aria-pressed:border-success aria-pressed:bg-success/10 aria-pressed:hover:bg-success/15"
             [state]="cub.isPresent ? 'on' : 'off'"
             (stateChange)="togglePresence(cub.id)"
           >
             {{ cub.name }}
-            <span aria-hidden="true">{{ cub.isPresent ? 'Present' : 'Absent' }}</span>
+            <span aria-hidden="true" class="flex items-center gap-1.5">
+              @if (cub.isPresent) {
+                <ng-icon name="lucideCheck" class="text-success" />
+                Present
+              } @else {
+                Absent
+              }
+            </span>
           </button>
         </li>
       }
