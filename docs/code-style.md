@@ -60,7 +60,8 @@ core/shell/
   browser, for example a Spartan overlay.
 - Do not test the same behaviour in both specs.
 - A component contains only small presentational logic. Put rules and calculations in plain
-  functions. Review checks this.
+  functions. This rule also applies when only the component uses the function. Review checks
+  this.
 
 ESLint checks the folder, the template file and the spec file (`local/component-folder`,
 `component-max-inline-declarations`).
