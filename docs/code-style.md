@@ -16,16 +16,17 @@ This file contains the rules for the code in `src/`. The process rules are in
 
 ## Files in `src/app`
 
-| Code                                | Location                                       |
-| ----------------------------------- | ---------------------------------------------- |
-| A function that other files use     | Its own file: `is-late.ts` exports `isLate`    |
-| A function that only one file uses  | Private in that file                           |
-| A type that belongs to one function | The file of that function                      |
-| A type that several files share     | A type file: `theme-preference.ts`             |
-| A shared constant                   | `<noun>.ts`                                    |
-| A constant that only one file uses  | Private in that file                           |
-| A component                         | Its own folder: `shell/shell.ts`               |
-| A service or a directive            | Its own file. It is not a plain function file. |
+| Code                                 | Location                                       |
+| ------------------------------------ | ---------------------------------------------- |
+| A function that other files use      | Its own file: `is-late.ts` exports `isLate`    |
+| A function that works without the UI | Its own file, also with one user               |
+| Another function that one file uses  | Private in that file                           |
+| A type that belongs to one function  | The file of that function                      |
+| A type that several files share      | A type file: `theme-preference.ts`             |
+| A shared constant                    | `<noun>.ts`                                    |
+| A constant that only one file uses   | Private in that file                           |
+| A component                          | Its own folder: `shell/shell.ts`               |
+| A service or a directive             | Its own file. It is not a plain function file. |
 
 - A plain function file exports one function. The function name is the file name in camelCase.
 - Each function file has its own spec file.
@@ -98,10 +99,16 @@ core/shell/
 - An optional `<name>.integration.spec.ts` tests behaviour that needs the real services or a real
   browser, for example a Spartan overlay.
 - Do not test the same behaviour in both specs.
-- A component contains only small presentational logic. A `computed` signal can map, count or
-  look up its state.
-- Put logic in a plain function when it needs its own test cases. Examples are a business rule
-  and a date calculation. This rule also applies when only the component uses the function.
+- A component contains only logic for its UI. A `computed` signal can map, count or look up its
+  state.
+- Put logic that works without the UI in a plain function in its own file. Examples are a
+  business rule, a date calculation and a validation rule.
+- This rule also applies when only the component uses the function. The function then has its own
+  spec file.
+- Keep logic that only drives the UI of the component private in the component file. An example
+  is the conversion of a save request to the save status. The unit spec of the component tests it.
+- The source of these rules is the Angular style guide: "Keep components and directives focused
+  on presentation".
 - A method that only updates the state of the component can stay in the component. The unit
   spec of the component tests each case.
 - Review checks these rules.

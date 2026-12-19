@@ -8,12 +8,21 @@ import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmToggleImports } from '@spartan-ng/helm/toggle';
-import { concatMap, debounceTime, map, merge, Subject } from 'rxjs';
+import {
+  catchError,
+  concatMap,
+  debounceTime,
+  map,
+  merge,
+  type Observable,
+  of,
+  startWith,
+  Subject,
+} from 'rxjs';
 import { AttendanceApi } from '../attendance-api';
 import { type Attendance } from '../attendance';
 import { getLatestMeetingDate } from '../get-latest-meeting-date';
 import { MemberApi } from '../member-api';
-import { toSaveStatus } from '../to-save-status';
 import { WEEKDAY } from '../weekday';
 
 /**
@@ -30,6 +39,9 @@ const AUTOSAVE_DELAY_MS = 1500;
 
 /** The attendance of a meeting that has no saved attendance yet. */
 const NO_SAVED_ATTENDANCE: Attendance = { presentMemberIds: [] };
+
+/** The status of the autosave. The sheet shows no status before the first save. */
+type SaveStatus = 'idle' | 'saving' | 'saved' | 'failed';
 
 /**
  * The attendance sheet of the latest meeting. A leader marks each member as present or absent. The
@@ -137,4 +149,13 @@ export class AttendanceSheet {
   protected retrySave(): void {
     this.retries.next();
   }
+}
+
+// A failed save gives `failed` and completes, so the autosave can start a new save after it.
+function toSaveStatus(saveRequest: Observable<unknown>): Observable<SaveStatus> {
+  return saveRequest.pipe(
+    map((): SaveStatus => 'saved'),
+    catchError(() => of<SaveStatus>('failed')),
+    startWith<SaveStatus>('saving'),
+  );
 }
